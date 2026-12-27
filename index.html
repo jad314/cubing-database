@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,8 +6,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#132b4a">
-  <title>Cubing Database</title>
+  <title>Cubexa</title>
   <link rel="stylesheet" href="https://cdn.cubing.net/v0/css/@cubing/icons/css">
+
   <style>
     :root {
       --bg: #f4f7fb;
@@ -22,6 +24,7 @@
       --green: #21865b;
       --shadow: 0 12px 34px rgba(20, 44, 75, .08);
     }
+
     body.dark {
       --bg: #0d1725;
       --surface: #142235;
@@ -36,200 +39,792 @@
       --green: #65c596;
       --shadow: 0 12px 34px rgba(0, 0, 0, .2);
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
       font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
+
     button, input, select { font: inherit; }
     button { cursor: pointer; }
+
     .topbar {
-      position: sticky; top: 0; z-index: 20;
-      background: var(--surface); border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
       box-shadow: 0 3px 14px rgba(15, 35, 60, .04);
     }
+
     .topbar-inner {
-      max-width: 1180px; margin: auto; padding: 12px 22px;
-      display: flex; align-items: center; gap: 22px;
-    }
-    .brand { display:flex; align-items:center; gap:11px; min-width: 205px; border:0; background:none; color:var(--text); padding:0; text-align:left; }
-    .brand-mark { width:38px; height:38px; border-radius:11px; display:grid; place-items:center; color:white; background:linear-gradient(145deg,#234d7e,#132b4a); font-size:20px; font-weight:800; }
-    .brand-name { font-size:15px; font-weight:850; letter-spacing:.04em; line-height:1.1; }
-    .brand-sub { display:block; font-size:10px; color:var(--muted); font-weight:650; letter-spacing:.12em; margin-top:4px; }
-    nav { display:flex; gap:5px; align-items:center; }
-    .nav-btn { border:0; color:var(--muted); background:transparent; border-radius:8px; padding:9px 11px; font-weight:700; }
-    .nav-btn:hover,.nav-btn.active { color:var(--blue); background:var(--blue-soft); }
-    .search-wrap { position:relative; margin-left:auto; width:min(290px, 30vw); }
-    .search-input { width:100%; height:41px; padding:0 14px 0 39px; background:var(--surface-2); border:1px solid var(--line); border-radius:9px; color:var(--text); outline:none; }
-    .search-input:focus { border-color:var(--blue); box-shadow:0 0 0 3px color-mix(in srgb, var(--blue) 16%, transparent); }
-    .search-icon { position:absolute; left:13px; top:10px; color:var(--muted); font-size:17px; pointer-events:none; }
-    .suggestions { display:none; position:absolute; top:47px; left:0; right:0; background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); overflow:hidden; max-height:330px; overflow-y:auto; }
-    .suggestions.show { display:block; }
-    .suggestion { width:100%; border:0; border-bottom:1px solid var(--line); background:transparent; color:var(--text); text-align:left; padding:11px 14px; }
-    .suggestion:last-child { border-bottom:0; }
-    .suggestion:hover { background:var(--surface-2); }
-    .suggestion small { display:block; color:var(--muted); margin-top:2px; }
-    .theme-btn { flex:0 0 auto; width:40px; height:40px; border:1px solid var(--line); border-radius:9px; background:var(--surface); color:var(--text); }
-    main { max-width:1180px; margin:0 auto; padding:30px 22px 70px; min-height:70vh; }
-    .hero { border-radius:18px; padding:36px; color:white; background:linear-gradient(120deg,#102844 0%,#1c4775 58%,#28689b 100%); display:grid; grid-template-columns:1.35fr .65fr; gap:25px; overflow:hidden; position:relative; }
-    .eyebrow { color:#a8c8e8; text-transform:uppercase; font-size:11px; font-weight:800; letter-spacing:.16em; }
-    h1 { font-size:clamp(30px,4vw,44px); line-height:1.08; letter-spacing:-.035em; margin:10px 0 12px; }
-    .hero p { color:#d5e2f0; max-width:580px; margin:0; }
-    .hero-search { display:flex; gap:8px; margin-top:24px; max-width:520px; }
-    .hero-search input { min-width:0; flex:1; height:46px; border:1px solid rgba(255,255,255,.2); border-radius:9px; padding:0 14px; color:#15283e; outline:none; }
-    .hero-search button { border:0; border-radius:9px; padding:0 17px; background:#e8a259; color:#1d2b3b; font-weight:800; }
-    .hero-side { display:flex; align-items:center; justify-content:center; }
-    .cube-art { width:190px; height:190px; position:relative; transform:rotate(-12deg); filter:drop-shadow(0 18px 20px rgba(0,0,0,.22)); }
-    .cube-face { position:absolute; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:5px; padding:7px; border:5px solid #0c1b2d; border-radius:9px; background:#0c1b2d; }
-    .cube-face span { border-radius:3px; background:#f1f4f6; }
-    .cube-front { width:115px; height:115px; left:16px; top:52px; transform:skewY(-5deg); }
-    .cube-right { width:90px; height:115px; left:124px; top:42px; transform:skewY(27deg); }
-    .cube-top { width:115px; height:78px; left:49px; top:0; transform:skewX(48deg); }
-    .cube-front span:nth-child(3n+1) { background:#f4d64b; }
-    .cube-front span:nth-child(3n+2) { background:#ec514d; }
-    .cube-front span:nth-child(3n) { background:#f4f5f6; }
-    .cube-right span:nth-child(odd) { background:#3ba66b; }
-    .cube-right span:nth-child(even) { background:#f1f1f2; }
-    .cube-top span { background:#f0a43d; }
-    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:18px 0 30px; }
-    .stat-card,.panel,.card { background:var(--surface); border:1px solid var(--line); border-radius:13px; box-shadow:var(--shadow); }
-    .stat-card { padding:17px 18px; }
-    .stat-label { color:var(--muted); font-size:12px; font-weight:700; }
-    .stat-number { font-size:27px; font-weight:850; margin-top:3px; letter-spacing:-.03em; }
-    .section-head { display:flex; align-items:end; justify-content:space-between; gap:12px; margin:26px 0 13px; }
-    .section-head h2 { font-size:20px; margin:0; letter-spacing:-.02em; }
-    .section-head p { margin:4px 0 0; color:var(--muted); font-size:13px; }
-    .text-btn { color:var(--blue); background:none; border:0; font-weight:800; padding:7px 0; }
-    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-    .panel { padding:18px; }
-    .panel h3 { margin:0 0 12px; font-size:15px; }
-    .activity-item { display:flex; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); align-items:center; }
-    .activity-item:last-child { border-bottom:0; }
-    .activity-dot { flex:0 0 9px; width:9px; height:9px; border-radius:50%; background:var(--orange); margin-top:5px; }
-    .activity-main { min-width:0; flex:1; }
-    .activity-title { font-weight:750; overflow-wrap:anywhere; }
-    .activity-meta { color:var(--muted); font-size:12px; margin-top:2px; }
-    .table-wrap { overflow:auto; border:1px solid var(--line); border-radius:11px; background:var(--surface); }
-    table { border-collapse:collapse; width:100%; min-width:560px; }
-    th,td { text-align:left; padding:12px 14px; border-bottom:1px solid var(--line); }
-    th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.08em; background:var(--surface-2); }
-    td { font-size:13px; }
-    tbody tr:last-child td { border-bottom:0; }
-    tbody tr:hover { background:var(--surface-2); }
-    .rank { font-weight:850; color:var(--muted); width:48px; }
-    .average-breakdown { min-width:250px; }
-    .average-breakdown summary { color:var(--blue); font-weight:800; cursor:pointer; list-style-position:inside; }
-    .average-panel { margin-top:10px; padding:11px; background:var(--surface-2); border:1px solid var(--line); border-radius:9px; min-width:245px; }
-    .solve-row { display:flex; justify-content:space-between; gap:12px; padding:5px 0; font-size:12px; border-bottom:1px solid var(--line); }
-    .solve-row:last-of-type { border-bottom:0; }
-    .solve-row strong { font-variant-numeric:tabular-nums; }
-    .solve-status { color:var(--muted); text-align:right; }
-    .solve-row.discarded { opacity:.72; }
-    .solve-row.discarded strong { text-decoration:line-through; }
-    .solve-row.counted .solve-status { color:var(--green); font-weight:750; }
-    .average-formula { margin:9px 0 0; padding-top:9px; border-top:1px solid var(--line); font-size:12px; font-weight:750; overflow-wrap:anywhere; }
-    .average-note { margin:7px 0 0; color:var(--muted); font-size:11px; }
-    .person-link { background:none; border:0; padding:0; color:var(--blue); font-weight:800; text-align:left; }
-    .person-link:hover { text-decoration:underline; }
-    .competitor-id { display:block; color:var(--muted); font-size:11px; font-weight:700; margin-top:3px; letter-spacing:.035em; }
-    .profile-id { color:var(--muted); font-size:13px; font-weight:750; margin-top:5px; }
-    .page-title { margin:5px 0 5px; font-size:30px; letter-spacing:-.035em; }
-    .page-subtitle { margin:0 0 22px; color:var(--muted); }
-    .toolbar { display:flex; flex-wrap:wrap; gap:10px; margin:15px 0; }
-    select,.filter-input { border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:9px; padding:10px 12px; min-height:42px; }
-    .grid-cards { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
-    .card { padding:17px; text-align:left; color:var(--text); width:100%; }
-    .card-button { cursor:pointer; }
-    .card-button:hover { border-color:var(--blue); transform:translateY(-1px); }
-    .card-title { font-weight:800; }
-    .card-meta { color:var(--muted); font-size:12px; margin-top:5px; }
-    .event-icon { display:inline-block; width:24px; text-align:center; font-size:19px; vertical-align:middle; margin-right:7px; color:var(--blue); }
-    .record-label { display:inline-flex; align-items:center; margin:0 7px 0 0; padding:3px 7px; border-radius:6px; font-size:10px; line-height:1.3; font-weight:900; letter-spacing:.06em; vertical-align:middle; background:var(--blue-soft); color:var(--blue); }
-    .record-label.WR { background:#f9e7bd; color:#79500a; }
-    .record-label.CR { background:#e4e9f3; color:#435674; }
-    .record-label.NR { background:#dff2e8; color:#176b46; }
-    .mini-tabs { display:flex; flex-wrap:wrap; gap:7px; margin:18px 0; border-bottom:1px solid var(--line); padding-bottom:10px; }
-    .mini-tab { border:1px solid var(--line); background:var(--surface); color:var(--muted); padding:9px 14px; border-radius:9px; font-weight:800; }
-    .mini-tab.active { color:var(--blue); border-color:var(--blue); background:var(--blue-soft); }
-    .event-picker { display:flex; flex-wrap:wrap; gap:8px; margin:13px 0 18px; }
-    .event-choice { border:1px solid var(--line); border-radius:9px; padding:9px 12px; background:var(--surface); color:var(--text); font-weight:750; }
-    .event-choice.active { border-color:var(--blue); color:var(--blue); background:var(--blue-soft); }
-    .scramble-block { background:var(--surface); border:1px solid var(--line); border-radius:11px; padding:14px; margin:10px 0; }
-    .scramble-text { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; overflow-wrap:anywhere; line-height:1.8; }
-    .pill { display:inline-flex; align-items:center; border-radius:99px; padding:4px 9px; background:var(--blue-soft); color:var(--blue); font-size:11px; font-weight:800; }
-    .profile-head { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; padding:22px; background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); }
-    .profile-name { font-size:30px; line-height:1.15; font-weight:850; letter-spacing:-.03em; }
-    .profile-id { color:var(--blue); font-size:13px; font-weight:850; letter-spacing:.08em; margin-top:5px; }
-    .profile-identity-name { margin:5px 0 0; color:var(--muted); font-size:16px; font-weight:650; }
-    .profile-overview { display:flex; align-items:center; justify-content:space-between; gap:18px; width:100%; }
-    .profile-stats { display:flex; gap:18px; flex-wrap:wrap; margin-top:15px; }
-    .profile-stat strong { display:block; font-size:20px; }
-    .profile-stat span { color:var(--muted); font-size:11px; }
-    .empty,.loading,.error { padding:28px 16px; color:var(--muted); text-align:center; background:var(--surface); border:1px dashed var(--line); border-radius:12px; }
-    .error { color:#c34e4e; }
-    .footer { max-width:1180px; margin:0 auto; padding:0 22px 28px; color:var(--muted); font-size:12px; }
-    .hidden { display:none !important; }
-    @media (max-width: 900px) {
-      .topbar-inner { flex-wrap:wrap; gap:12px; }
-      nav { order:3; width:100%; overflow:auto; }
-      .search-wrap { width:min(360px, calc(100% - 60px)); }
-      .brand { min-width:0; margin-right:auto; }
-      .hero { grid-template-columns:1fr; }
-      .hero-side { display:none; }
-    }
-    @media (max-width: 650px) {
-      .topbar-inner { padding:10px 14px; }
-      main { padding:20px 14px 50px; }
-      .nav-btn { padding:8px 10px; white-space:nowrap; }
-      .hero { padding:25px 20px; }
-      .stats { grid-template-columns:repeat(2,1fr); gap:9px; }
-      .stat-card { padding:13px; }
-      .stat-number { font-size:23px; }
-      .two-col,.grid-cards { grid-template-columns:1fr; }
-      .profile-head { display:block; }
-      .hero-search { flex-direction:column; }
-      .hero-search button { height:43px; }
+      max-width: 1180px;
+      margin: auto;
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
     }
 
-    .form-panel { background:var(--surface); border:1px solid var(--line); border-radius:13px; padding:20px; margin:14px 0; box-shadow:var(--shadow); }
-    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
-    .form-field { display:flex; flex-direction:column; gap:6px; margin:9px 0; }
-    .form-field label { font-size:12px; font-weight:800; color:var(--muted); }
-    .form-field input,.form-field select,.form-field textarea { width:100%; min-height:42px; border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:9px; padding:10px 12px; }
-    .primary-btn,.secondary-btn,.danger-btn { border:0; border-radius:9px; padding:10px 15px; font-weight:800; }
-    .primary-btn { background:var(--blue); color:white; }
-    .secondary-btn { background:var(--blue-soft); color:var(--blue); }
-    .danger-btn { background:#fce8e8; color:#a22; }
-    .event-checks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:10px 0 16px; }
-    .event-check { display:flex; align-items:center; gap:8px; padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:var(--surface); font-size:13px; }
-    .event-check input { accent-color:var(--blue); }
-    .status-pill { display:inline-flex; border-radius:99px; padding:4px 9px; font-size:11px; font-weight:850; background:var(--surface-2); color:var(--muted); }
-    .status-pill.pending { color:#946200; background:#fff2cc; }
-    .status-pill.accepted { color:#176b46; background:#dff2e8; }
-    .status-pill.rejected { color:#a22; background:#fce8e8; }
-    .admin-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
-    .registration-card { padding:16px; border:1px solid var(--line); border-radius:11px; background:var(--surface); margin:10px 0; }
-    .registration-card h3 { margin:0 0 5px; }
-    .hint { color:var(--muted); font-size:12px; }
-    .role-pill { display:inline-flex; margin-left:6px; padding:3px 7px; border-radius:6px; font-size:10px; font-weight:900; background:var(--surface-2); color:var(--muted); vertical-align:middle; }
-    .role-pill.delegate { color:#8a5a00; background:#fff0c2; }
-    @media (max-width:760px) {
-      .form-grid,.event-checks { grid-template-columns:1fr; }
-      .topbar-inner { flex-wrap:wrap; gap:10px; }
-      nav { order:3; width:100%; overflow-x:auto; }
-      .search-wrap { width:min(100%,260px); }
+    /* CUBEXA BRANDING */
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      flex: 0 0 auto;
+      width: 170px;
+      min-width: 170px;
+      height: 46px;
+      border: 0;
+      background: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      display: block;
+      width: 100%;
+      height: 46px;
+      object-fit: contain;
+      object-position: left center;
+    }
+
+    nav {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      border: 0;
+      color: var(--muted);
+      background: transparent;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-weight: 700;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-left: auto;
+      width: min(290px, 30vw);
+    }
+
+    .search-input {
+      width: 100%;
+      height: 41px;
+      padding: 0 14px 0 39px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 16%, transparent);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 10px;
+      color: var(--muted);
+      font-size: 17px;
+      pointer-events: none;
+    }
+
+    .suggestions {
+      display: none;
+      position: absolute;
+      top: 47px;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      max-height: 330px;
+      overflow-y: auto;
+    }
+
+    .suggestions.show { display: block; }
+
+    .suggestion {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      padding: 11px 14px;
+    }
+
+    .suggestion:last-child { border-bottom: 0; }
+    .suggestion:hover { background: var(--surface-2); }
+
+    .suggestion small {
+      display: block;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .theme-btn {
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 30px 22px 70px;
+      min-height: 70vh;
+    }
+
+    .hero {
+      border-radius: 18px;
+      padding: 36px;
+      color: white;
+      background: linear-gradient(120deg,#102844 0%,#1c4775 58%,#28689b 100%);
+      display: grid;
+      grid-template-columns: 1.35fr .65fr;
+      gap: 25px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .eyebrow {
+      color: #a8c8e8;
+      text-transform: uppercase;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .16em;
+    }
+
+    h1 {
+      font-size: clamp(30px,4vw,44px);
+      line-height: 1.08;
+      letter-spacing: -.035em;
+      margin: 10px 0 12px;
+    }
+
+    .hero p {
+      color: #d5e2f0;
+      max-width: 580px;
+      margin: 0;
+    }
+
+    .hero-search {
+      display: flex;
+      gap: 8px;
+      margin-top: 24px;
+      max-width: 520px;
+    }
+
+    .hero-search input {
+      min-width: 0;
+      flex: 1;
+      height: 46px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 9px;
+      padding: 0 14px;
+      color: #15283e;
+      outline: none;
+    }
+
+    .hero-search button {
+      border: 0;
+      border-radius: 9px;
+      padding: 0 17px;
+      background: #e8a259;
+      color: #1d2b3b;
+      font-weight: 800;
+    }
+
+    .hero-side {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cube-art {
+      width: 190px;
+      height: 190px;
+      position: relative;
+      transform: rotate(-12deg);
+      filter: drop-shadow(0 18px 20px rgba(0,0,0,.22));
+    }
+
+    .cube-face {
+      position: absolute;
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      grid-template-rows: repeat(3,1fr);
+      gap: 5px;
+      padding: 7px;
+      border: 5px solid #0c1b2d;
+      border-radius: 9px;
+      background: #0c1b2d;
+    }
+
+    .cube-face span {
+      border-radius: 3px;
+      background: #f1f4f6;
+    }
+
+    .cube-front {
+      width: 115px;
+      height: 115px;
+      left: 16px;
+      top: 52px;
+      transform: skewY(-5deg);
+    }
+
+    .cube-right {
+      width: 90px;
+      height: 115px;
+      left: 124px;
+      top: 42px;
+      transform: skewY(27deg);
+    }
+
+    .cube-top {
+      width: 115px;
+      height: 78px;
+      left: 49px;
+      top: 0;
+      transform: skewX(48deg);
+    }
+
+    .cube-front span:nth-child(3n+1) { background: #f4d64b; }
+    .cube-front span:nth-child(3n+2) { background: #ec514d; }
+    .cube-front span:nth-child(3n) { background: #f4f5f6; }
+    .cube-right span:nth-child(odd) { background: #3ba66b; }
+    .cube-right span:nth-child(even) { background: #f1f1f2; }
+    .cube-top span { background: #f0a43d; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 14px;
+      margin: 18px 0 30px;
+    }
+
+    .stat-card, .panel, .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card { padding: 17px 18px; }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .stat-number {
+      font-size: 27px;
+      font-weight: 850;
+      margin-top: 3px;
+      letter-spacing: -.03em;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 26px 0 13px;
+    }
+
+    .section-head h2 {
+      font-size: 20px;
+      margin: 0;
+      letter-spacing: -.02em;
+    }
+
+    .section-head p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .text-btn {
+      color: var(--blue);
+      background: none;
+      border: 0;
+      font-weight: 800;
+      padding: 7px 0;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .panel { padding: 18px; }
+    .panel h3 { margin: 0 0 12px; font-size: 15px; }
+
+    .activity-item {
+      display: flex;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: center;
+    }
+
+    .activity-item:last-child { border-bottom: 0; }
+
+    .activity-dot {
+      flex: 0 0 9px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--orange);
+      margin-top: 5px;
+    }
+
+    .activity-main { min-width: 0; flex: 1; }
+    .activity-title { font-weight: 750; overflow-wrap: anywhere; }
+    .activity-meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 560px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      background: var(--surface-2);
+    }
+
+    td { font-size: 13px; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: var(--surface-2); }
+    .rank { font-weight: 850; color: var(--muted); width: 48px; }
+    .average-breakdown { min-width: 250px; }
+
+    .average-breakdown summary {
+      color: var(--blue);
+      font-weight: 800;
+      cursor: pointer;
+      list-style-position: inside;
+    }
+
+    .average-panel {
+      margin-top: 10px;
+      padding: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      min-width: 245px;
+    }
+
+    .solve-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 0;
+      font-size: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .solve-row:last-of-type { border-bottom: 0; }
+    .solve-row strong { font-variant-numeric: tabular-nums; }
+    .solve-status { color: var(--muted); text-align: right; }
+    .solve-row.discarded { opacity: .72; }
+    .solve-row.discarded strong { text-decoration: line-through; }
+    .solve-row.counted .solve-status { color: var(--green); font-weight: 750; }
+
+    .average-formula {
+      margin: 9px 0 0;
+      padding-top: 9px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+
+    .average-note { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
+
+    .person-link {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--blue);
+      font-weight: 800;
+      text-align: left;
+    }
+
+    .person-link:hover { text-decoration: underline; }
+
+    .competitor-id {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 3px;
+      letter-spacing: .035em;
+    }
+
+    .profile-id {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 750;
+      margin-top: 5px;
+    }
+
+    .page-title { margin: 5px 0 5px; font-size: 30px; letter-spacing: -.035em; }
+    .page-subtitle { margin: 0 0 22px; color: var(--muted); }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
+
+    select, .filter-input {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 10px 12px;
+      min-height: 42px;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 12px;
+    }
+
+    .card { padding: 17px; text-align: left; color: var(--text); width: 100%; }
+    .card-button { cursor: pointer; }
+    .card-button:hover { border-color: var(--blue); transform: translateY(-1px); }
+    .card-title { font-weight: 800; }
+    .card-meta { color: var(--muted); font-size: 12px; margin-top: 5px; }
+
+    .event-icon {
+      display: inline-block;
+      width: 24px;
+      text-align: center;
+      font-size: 19px;
+      vertical-align: middle;
+      margin-right: 7px;
+      color: var(--blue);
+    }
+
+    .record-label {
+      display: inline-flex;
+      align-items: center;
+      margin: 0 7px 0 0;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      line-height: 1.3;
+      font-weight: 900;
+      letter-spacing: .06em;
+      vertical-align: middle;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .record-label.WR { background: #f9e7bd; color: #79500a; }
+    .record-label.CR { background: #e4e9f3; color: #435674; }
+    .record-label.NR { background: #dff2e8; color: #176b46; }
+
+    .mini-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 18px 0;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 10px;
+    }
+
+    .mini-tab {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-weight: 800;
+    }
+
+    .mini-tab.active {
+      color: var(--blue);
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .event-picker { display: flex; flex-wrap: wrap; gap: 8px; margin: 13px 0 18px; }
+
+    .event-choice {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 9px 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 750;
+    }
+
+    .event-choice.active {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .scramble-block {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 14px;
+      margin: 10px 0;
+    }
+
+    .scramble-text {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      overflow-wrap: anywhere;
+      line-height: 1.8;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 99px;
+      padding: 4px 9px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .profile-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .profile-name { font-size: 30px; line-height: 1.15; font-weight: 850; letter-spacing: -.03em; }
+    .profile-id { color: var(--blue); font-size: 13px; font-weight: 850; letter-spacing: .08em; margin-top: 5px; }
+    .profile-identity-name { margin: 5px 0 0; color: var(--muted); font-size: 16px; font-weight: 650; }
+
+    .profile-overview {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      width: 100%;
+    }
+
+    .profile-stats { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 15px; }
+    .profile-stat strong { display: block; font-size: 20px; }
+    .profile-stat span { color: var(--muted); font-size: 11px; }
+
+    .empty, .loading, .error {
+      padding: 28px 16px;
+      color: var(--muted);
+      text-align: center;
+      background: var(--surface);
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+    }
+
+    .error { color: #c34e4e; }
+
+    .footer {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 22px 28px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .hidden { display: none !important; }
+
+    .form-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 20px;
+      margin: 14px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 13px;
+    }
+
+    .form-field { display: flex; flex-direction: column; gap: 6px; margin: 9px 0; }
+
+    .form-field label { font-size: 12px; font-weight: 800; color: var(--muted); }
+
+    .form-field input, .form-field select, .form-field textarea {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+
+    .primary-btn, .secondary-btn, .danger-btn {
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 15px;
+      font-weight: 800;
+    }
+
+    .primary-btn { background: var(--blue); color: white; }
+    .secondary-btn { background: var(--blue-soft); color: var(--blue); }
+    .danger-btn { background: #fce8e8; color: #a22; }
+
+    .event-checks {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: 8px;
+      margin: 10px 0 16px;
+    }
+
+    .event-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 13px;
+    }
+
+    .event-check input { accent-color: var(--blue); }
+
+    .status-pill {
+      display: inline-flex;
+      border-radius: 99px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 850;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .status-pill.pending { color: #946200; background: #fff2cc; }
+    .status-pill.accepted { color: #176b46; background: #dff2e8; }
+    .status-pill.rejected { color: #a22; background: #fce8e8; }
+
+    .admin-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+
+    .registration-card {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--surface);
+      margin: 10px 0;
+    }
+
+    .registration-card h3 { margin: 0 0 5px; }
+    .hint { color: var(--muted); font-size: 12px; }
+
+    .role-pill {
+      display: inline-flex;
+      margin-left: 6px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 900;
+      background: var(--surface-2);
+      color: var(--muted);
+      vertical-align: middle;
+    }
+
+    .role-pill.delegate { color: #8a5a00; background: #fff0c2; }
+
+    @media (max-width: 900px) {
+      .topbar-inner { flex-wrap: wrap; gap: 12px; }
+      nav { order: 3; width: 100%; overflow: auto; }
+      .search-wrap { width: min(360px, calc(100% - 60px)); }
+      .brand { width: 150px; min-width: 150px; margin-right: auto; }
+      .brand-logo { height: 42px; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-side { display: none; }
+    }
+
+    @media (max-width: 650px) {
+      .topbar-inner { padding: 10px 14px; }
+      main { padding: 20px 14px 50px; }
+      .nav-btn { padding: 8px 10px; white-space: nowrap; }
+      .hero { padding: 25px 20px; }
+      .stats { grid-template-columns: repeat(2,1fr); gap: 9px; }
+      .stat-card { padding: 13px; }
+      .stat-number { font-size: 23px; }
+      .two-col, .grid-cards { grid-template-columns: 1fr; }
+      .profile-head { display: block; }
+      .hero-search { flex-direction: column; }
+      .hero-search button { height: 43px; }
+      .brand { width: 135px; min-width: 135px; height: 40px; }
+      .brand-logo { height: 40px; }
+    }
+
+    @media (max-width: 760px) {
+      .form-grid, .event-checks { grid-template-columns: 1fr; }
+      .topbar-inner { flex-wrap: wrap; gap: 10px; }
+      nav { order: 3; width: 100%; overflow-x: auto; }
+      .search-wrap { width: min(100%,260px); }
     }
   </style>
+  <link rel="icon" type="image/png" href="cubexa-logo.png">
 </head>
+
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <button class="brand" onclick="showHome()" aria-label="Cubing Database home">
-        <span class="brand-mark">C</span>
-        <span><span class="brand-name">CUBING DATABASE</span><span class="brand-sub">COMMUNITY RESULTS</span></span>
+      <button class="brand" onclick="showHome()" aria-label="Cubexa home">
+        <img src="cubexa-header.png" class="brand-logo" alt="Cubexa">
       </button>
+
       <nav aria-label="Main navigation">
         <button class="nav-btn active" data-page="home" onclick="showHome()">Home</button>
         <button class="nav-btn" data-page="rankings" onclick="showRankingsPage()">Rankings</button>
@@ -239,24 +834,35 @@
         <button class="nav-btn" data-page="registration" onclick="showRegistrationPage()">Registration</button>
         <button class="nav-btn" data-page="admin" onclick="showAdminPage()">Admin</button>
       </nav>
+
       <div class="search-wrap">
         <span class="search-icon">⌕</span>
-        <input id="globalSearch" class="search-input" type="search" placeholder="Search competitor..." autocomplete="off" aria-label="Search competitor by name">
+        <input id="globalSearch" class="search-input" type="search"
+          placeholder="Search competitor..." autocomplete="off"
+          aria-label="Search competitor by name">
         <div id="suggestions" class="suggestions" role="listbox"></div>
       </div>
-      <button class="theme-btn" id="themeButton" title="Toggle dark mode" aria-label="Toggle dark mode">☾</button>
+
+      <button class="theme-btn" id="themeButton"
+        title="Toggle dark mode" aria-label="Toggle dark mode">☾</button>
     </div>
   </header>
 
   <main id="app" aria-live="polite">
-    <div class="loading">Loading Cubing Database...</div>
+    <div class="loading">Loading Cubexa...</div>
   </main>
-  <div class="footer">Community results portal · Data is read from the connected Google Sheets spreadsheet.</div>
+
+  <div class="footer">
+    Cubexa · Community Cubing Results Platform
+    <br>
+    Data is read from the connected Google Sheets spreadsheet.
+  </div>
 
   <script>
     const app = document.getElementById('app');
     const suggestions = document.getElementById('suggestions');
     const globalSearch = document.getElementById('globalSearch');
+
     let searchTimer = null;
     let searchRequest = 0;
     let currentPage = 'home';
@@ -266,21 +872,35 @@
     let selectedMiniEvent = '3x3x3';
     let selectedMiniTab = 'results';
     let miniEventLoadRequest = 0;
+
     const API_URL = 'https://script.google.com/macros/s/AKfycbyOlfoZQyMXMh-vqWKvgWFVpqjjzcLxrgvZPjP_6_GR0JFrTOtnpORtMwOLTId8ymDyWg/exec';
+
     let delegateSessionToken = '';
     let postRequestCounter = 0;
 
     const EVENT_ICON_CLASSES = {
-      '3x3x3':'event-333','2x2x2':'event-222','4x4x4':'event-444','5x5x5':'event-555',
-      '6x6x6':'event-666','7x7x7':'event-777','3x3x3 FMC':'event-333fm',
-      '3x3x3 One-Handed':'event-333oh','3x3x3 Blindfolded':'event-333bf',
-      'Skewb':'event-skewb','Pyraminx':'event-pyram','Square-1':'event-sq1','Clock':'event-clock',
-      '2x2x2 Blindfolded':'unofficial-222bf','2x2x2 Multi-Blind':'event-222'
+      '3x3x3':'event-333',
+      '2x2x2':'event-222',
+      '4x4x4':'event-444',
+      '5x5x5':'event-555',
+      '6x6x6':'event-666',
+      '7x7x7':'event-777',
+      '3x3x3 FMC':'event-333fm',
+      '3x3x3 One-Handed':'event-333oh',
+      '3x3x3 Blindfolded':'event-333bf',
+      'Skewb':'event-skewb',
+      'Pyraminx':'event-pyram',
+      'Square-1':'event-sq1',
+      'Clock':'event-clock',
+      '2x2x2 Blindfolded':'unofficial-222bf',
+      '2x2x2 Multi-Blind':'event-222'
     };
+
     function eventIcon(event) {
       const cls = EVENT_ICON_CLASSES[event] || 'event-333';
       return `<span class="cubing-icon ${cls} event-icon" aria-hidden="true"></span>`;
     }
+
     function delegateBadge(status) {
       return String(status || '').trim().toLowerCase() === 'delegate'
         ? '<span class="role-pill delegate">DELEGATE</span>'
@@ -288,12 +908,18 @@
     }
 
     function recordBadge(label) {
-      return label ? `<span class="record-label ${escapeHtml(label)}">${escapeHtml(label)}</span>` : '';
+      return label
+        ? `<span class="record-label ${escapeHtml(label)}">${escapeHtml(label)}</span>`
+        : '';
     }
 
     function escapeHtml(value) {
       return String(value ?? '').replace(/[&<>"']/g, ch => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
       })[ch]);
     }
 
@@ -309,7 +935,10 @@
     }
 
     function showError(error) {
-      const message = error && error.message ? error.message : String(error || 'Unknown error');
+      const message = error && error.message
+        ? error.message
+        : String(error || 'Unknown error');
+
       app.innerHTML = `<div class="error">${escapeHtml(message)}</div>`;
     }
 
@@ -322,6 +951,7 @@
         const runner = google.script.run
           .withSuccessHandler(success)
           .withFailureHandler(showError);
+
         runner[method].apply(runner, args || []);
         return;
       }
@@ -334,13 +964,17 @@
       const callbackName = 'cubingJsonp_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
       const script = document.createElement('script');
       const params = new URLSearchParams();
+
       params.set('action', method);
       params.set('args', JSON.stringify(args || []));
       params.set('callback', callbackName);
 
       window[callbackName] = response => {
         try {
-          if (!response || !response.ok) throw new Error(response && response.error ? response.error : 'API request failed.');
+          if (!response || !response.ok) {
+            throw new Error(response && response.error ? response.error : 'API request failed.');
+          }
+
           success(response.data);
         } catch (error) {
           showError(error);
@@ -349,11 +983,13 @@
           script.remove();
         }
       };
+
       script.onerror = () => {
         delete window[callbackName];
         script.remove();
         showError('Tidak dapat menghubungi server Apps Script.');
       };
+
       script.src = API_URL + (API_URL.includes('?') ? '&' : '?') + params.toString();
       document.body.appendChild(script);
     }
@@ -375,6 +1011,7 @@
       const requestId = 'post_' + (++postRequestCounter) + '_' + Date.now();
       const iframeName = 'cubing_post_frame_' + requestId;
       const iframe = document.createElement('iframe');
+
       iframe.name = iframeName;
       iframe.style.display = 'none';
       document.body.appendChild(iframe);
@@ -388,7 +1025,12 @@
       const input = document.createElement('input');
       input.type = 'hidden';
       input.name = 'payload';
-      input.value = JSON.stringify({ requestId, action, payload: payload || {} });
+      input.value = JSON.stringify({
+        requestId,
+        action,
+        payload: payload || {}
+      });
+
       form.appendChild(input);
       document.body.appendChild(form);
 
@@ -405,24 +1047,23 @@
       }
 
       function onMessage(event) {
-  const message = event.data;
+        const message = event.data;
 
-  // Pastikan respons memang untuk request yang sedang berjalan.
-  if (!message || message.requestId !== requestId) return;
+        if (!message || message.requestId !== requestId) return;
 
-  cleanup();
+        cleanup();
 
-  if (!message.result || !message.result.ok) {
-    showError(
-      message.result && message.result.error
-        ? message.result.error
-        : 'Permintaan gagal.'
-    );
-    return;
-  }
+        if (!message.result || !message.result.ok) {
+          showError(
+            message.result && message.result.error
+              ? message.result.error
+              : 'Permintaan gagal.'
+          );
+          return;
+        }
 
-  success(message.result.data);
-}
+        success(message.result.data);
+      }
 
       window.addEventListener('message', onMessage);
       form.submit();
@@ -430,78 +1071,206 @@
 
     function renderStats(stats) {
       return `<div class="stats">
-        <div class="stat-card"><div class="stat-label">Competitors</div><div class="stat-number">${formatCount(stats.competitors)}</div></div>
-        <div class="stat-card"><div class="stat-label">Cubing Sessions</div><div class="stat-number">${formatCount(stats.cubingSessions)}</div></div>
-        <div class="stat-card"><div class="stat-label">Mini Competitions</div><div class="stat-number">${formatCount(stats.competitions)}</div></div>
-        <div class="stat-card"><div class="stat-label">Event Entries</div><div class="stat-number">${formatCount(stats.eventRecords)}</div></div>
+        <div class="stat-card">
+          <div class="stat-label">Competitors</div>
+          <div class="stat-number">${formatCount(stats.competitors)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Cubing Sessions</div>
+          <div class="stat-number">${formatCount(stats.cubingSessions)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Mini Competitions</div>
+          <div class="stat-number">${formatCount(stats.competitions)}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Event Entries</div>
+          <div class="stat-number">${formatCount(stats.eventRecords)}</div>
+        </div>
       </div>`;
     }
 
     function renderActivity(items) {
-      if (!items || !items.length) return '<div class="empty">No sessions or competitions recorded yet.</div>';
+      if (!items || !items.length) {
+        return '<div class="empty">No sessions or competitions recorded yet.</div>';
+      }
+
       return items.map(item => `<div class="activity-item">
         <span class="activity-dot"></span>
-        <div class="activity-main"><div class="activity-title">${escapeHtml(item.label)}</div>
-        <div class="activity-meta">${escapeHtml(item.date)} · ${escapeHtml(item.type)} · ${formatCount(item.participants)} ${item.participants === 1 ? 'competitor' : 'competitors'} · ${formatCount(item.events)} ${item.events === 1 ? 'event' : 'events'}</div></div>
+        <div class="activity-main">
+          <div class="activity-title">${escapeHtml(item.label)}</div>
+          <div class="activity-meta">
+            ${escapeHtml(item.date)} · ${escapeHtml(item.type)} ·
+            ${formatCount(item.participants)}
+            ${item.participants === 1 ? 'competitor' : 'competitors'} ·
+            ${formatCount(item.events)}
+            ${item.events === 1 ? 'event' : 'events'}
+          </div>
+        </div>
       </div>`).join('');
     }
 
     function renderAverageBreakdown(detail) {
       if (!detail || !detail.available) {
-        const message = detail && detail.message ? detail.message : 'Rincian solve belum tersedia.';
-        return `<details class="average-breakdown"><summary>Lihat 5 solve</summary><div class="average-panel"><div class="average-note">${escapeHtml(message)}</div></div></details>`;
+        const message = detail && detail.message
+          ? detail.message
+          : 'Rincian solve belum tersedia.';
+
+        return `<details class="average-breakdown">
+          <summary>Lihat 5 solve</summary>
+          <div class="average-panel">
+            <div class="average-note">${escapeHtml(message)}</div>
+          </div>
+        </details>`;
       }
 
       const solveRows = detail.solves.map(solve => {
         const rowClass = solve.status === 'counted' ? 'counted' : 'discarded';
-        return `<div class="solve-row ${rowClass}"><span>Solve ${solve.solveNumber}</span><strong>${escapeHtml(solve.result)}</strong><span class="solve-status">${escapeHtml(solve.disposition)}</span></div>`;
+
+        return `<div class="solve-row ${rowClass}">
+          <span>Solve ${solve.solveNumber}</span>
+          <strong>${escapeHtml(solve.result)}</strong>
+          <span class="solve-status">${escapeHtml(solve.disposition)}</span>
+        </div>`;
       }).join('');
 
-      return `<details class="average-breakdown"><summary>Lihat 5 solve</summary><div class="average-panel">${solveRows}<div class="average-formula">${escapeHtml(detail.formula)}</div>${detail.message ? `<div class="average-note">${escapeHtml(detail.message)}</div>` : ''}</div></details>`;
+      return `<details class="average-breakdown">
+        <summary>Lihat 5 solve</summary>
+        <div class="average-panel">
+          ${solveRows}
+          <div class="average-formula">${escapeHtml(detail.formula)}</div>
+          ${detail.message ? `<div class="average-note">${escapeHtml(detail.message)}</div>` : ''}
+        </div>
+      </details>`;
     }
 
     function renderRankingRows(items, recordType) {
-      if (!items || !items.length) return '<div class="empty">No rankings available for this event yet.</div>';
+      if (!items || !items.length) {
+        return '<div class="empty">No rankings available for this event yet.</div>';
+      }
+
       const isAverage = recordType === 'average';
-      return `<div class="table-wrap"><table><thead><tr><th>Rank</th><th>Competitor</th><th>Result</th><th>Achieved</th>${isAverage ? '<th>Average details</th>' : ''}</tr></thead><tbody>
-        ${items.map(item => `<tr><td class="rank">${item.rank}</td><td><button class="person-link" data-profile="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button>${delegateBadge(item.status)}${item.competitorId ? `<small class="competitor-id">${escapeHtml(item.competitorId)}</small>` : ''}</td><td>${recordBadge(item.recordLabel)}<strong>${escapeHtml(item.result)}</strong></td><td>${escapeHtml(item.date || '—')}</td>${isAverage ? `<td>${renderAverageBreakdown(item.averageBreakdown)}</td>` : ''}</tr>`).join('')}
-      </tbody></table></div>`;
+
+      return `<div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Competitor</th>
+              <th>Result</th>
+              <th>Achieved</th>
+              ${isAverage ? '<th>Average details</th>' : ''}
+            </tr>
+          </thead>
+          <tbody>
+            ${items.map(item => `<tr>
+              <td class="rank">${item.rank}</td>
+              <td>
+                <button class="person-link" data-profile="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button>
+                ${delegateBadge(item.status)}
+                ${item.competitorId ? `<small class="competitor-id">${escapeHtml(item.competitorId)}</small>` : ''}
+              </td>
+              <td>${recordBadge(item.recordLabel)}<strong>${escapeHtml(item.result)}</strong></td>
+              <td>${escapeHtml(item.date || '—')}</td>
+              ${isAverage ? `<td>${renderAverageBreakdown(item.averageBreakdown)}</td>` : ''}
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
     }
 
     function showHome() {
       setActiveNav('home');
-      showLoading('Loading homepage...');
+      showLoading('Loading Cubexa homepage...');
+
       callServer('getWebsiteOverview', [], data => {
         cachedOverview = data;
+
         app.innerHTML = `
           <section class="hero">
             <div>
               <div class="eyebrow">The community results portal</div>
               <h1>Every solve.<br>Every competitor.</h1>
-              <p>Explore participant profiles, personal records, rankings, and competition results from one place.</p>
-              <div class="hero-search"><input id="heroSearch" type="search" placeholder="Find a competitor by name..." autocomplete="off"><button onclick="submitHeroSearch()">Search</button></div>
+              <p>
+                Explore participant profiles, personal records, rankings,
+                and competition results from one place.
+              </p>
+              <div class="hero-search">
+                <input id="heroSearch" type="search"
+                  placeholder="Find a competitor by name..." autocomplete="off">
+                <button onclick="submitHeroSearch()">Search</button>
+              </div>
             </div>
-            <div class="hero-side"><div class="cube-art" aria-hidden="true"><div class="cube-face cube-top"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="cube-face cube-front"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="cube-face cube-right"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div></div>
+
+            <div class="hero-side">
+              <div class="cube-art" aria-hidden="true">
+                <div class="cube-face cube-top">
+                  <span></span><span></span><span></span>
+                  <span></span><span></span><span></span>
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="cube-face cube-front">
+                  <span></span><span></span><span></span>
+                  <span></span><span></span><span></span>
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="cube-face cube-right">
+                  <span></span><span></span><span></span>
+                  <span></span><span></span><span></span>
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+            </div>
           </section>
+
           ${renderStats(data.stats)}
+
           <div class="two-col">
-            <section><div class="section-head"><div><h2>Recent activity</h2><p>Latest sessions and mini competitions</p></div><button class="text-btn" onclick="showCompetitionsPage()">View all →</button></div><div class="panel">${renderActivity(data.recentActivity)}</div></section>
-            <section><div class="section-head"><div><h2>3x3x3 top singles</h2><p>Best recorded results</p></div><button class="text-btn" onclick="showRankingsPage()">All rankings →</button></div>${renderRankingRows(data.top3x3, 'single')}</section>
+            <section>
+              <div class="section-head">
+                <div>
+                  <h2>Recent activity</h2>
+                  <p>Latest sessions and mini competitions</p>
+                </div>
+                <button class="text-btn" onclick="showCompetitionsPage()">View all →</button>
+              </div>
+              <div class="panel">${renderActivity(data.recentActivity)}</div>
+            </section>
+
+            <section>
+              <div class="section-head">
+                <div>
+                  <h2>3x3x3 top singles</h2>
+                  <p>Best recorded results</p>
+                </div>
+                <button class="text-btn" onclick="showRankingsPage()">All rankings →</button>
+              </div>
+              ${renderRankingRows(data.top3x3, 'single')}
+            </section>
           </div>`;
       });
     }
 
     function submitHeroSearch() {
       const input = document.getElementById('heroSearch');
-      if (input && input.value.trim()) searchAndOpen(input.value.trim());
+
+      if (input && input.value.trim()) {
+        searchAndOpen(input.value.trim());
+      }
     }
 
     function searchAndOpen(query) {
       callServer('searchWebsiteCompetitorSuggestions', [query], people => {
         if (!people || !people.length) {
-          app.innerHTML = `<h1 class="page-title">No participant found</h1><p class="page-subtitle">No results for “${escapeHtml(query)}”. Check the spelling or Competitor ID and try again.</p>`;
+          app.innerHTML = `
+            <h1 class="page-title">No participant found</h1>
+            <p class="page-subtitle">
+              No results for “${escapeHtml(query)}”.
+              Check the spelling or Competitor ID and try again.
+            </p>`;
           return;
         }
+
         openProfile(people[0].name);
       });
     }
@@ -509,43 +1278,198 @@
     function openProfile(name) {
       setActiveNav('');
       showLoading('Loading participant profile...');
+
       callServer('getWebsiteParticipantProfile', [name], data => renderProfile(data));
+
       globalSearch.value = name;
       suggestions.classList.remove('show');
     }
 
     function renderProfile(data) {
       const competitorId = String(data.competitorId || '').trim();
+
       const prRows = data.personalRecords.map(item => `<tr>
-        <td><strong>${eventIcon(item.event)}${escapeHtml(item.event)}</strong></td><td>${recordBadge(item.singleRecordLabel)}${escapeHtml(item.single)}</td><td>${escapeHtml(item.singleDate || '—')}</td><td>${recordBadge(item.averageRecordLabel)}${escapeHtml(item.average)}</td><td>${escapeHtml(item.averageDate || '—')}</td>
+        <td><strong>${eventIcon(item.event)}${escapeHtml(item.event)}</strong></td>
+        <td>${recordBadge(item.singleRecordLabel)}${escapeHtml(item.single)}</td>
+        <td>${escapeHtml(item.singleDate || '—')}</td>
+        <td>${recordBadge(item.averageRecordLabel)}${escapeHtml(item.average)}</td>
+        <td>${escapeHtml(item.averageDate || '—')}</td>
       </tr>`).join('');
+
       const historyRows = data.history.map(item => `<tr>
-        <td>${escapeHtml(item.date)}</td><td>${escapeHtml(item.label)}</td><td><span class="pill">${escapeHtml(item.type)}</span></td><td>${escapeHtml(item.event)}</td><td>${item.hasResult ? 'Result recorded' : 'No result'}</td>
+        <td>${escapeHtml(item.date)}</td>
+        <td>${escapeHtml(item.label)}</td>
+        <td><span class="pill">${escapeHtml(item.type)}</span></td>
+        <td>${escapeHtml(item.event)}</td>
+        <td>${item.hasResult ? 'Result recorded' : 'No result'}</td>
       </tr>`).join('');
-      const sessionPrRows = data.sessionPR.map(item => `<tr><td>${escapeHtml(item.label)}</td><td>${escapeHtml(item.event)}</td><td>${escapeHtml(item.record)}</td><td>${recordBadge(item.recordLabel)}<strong>${escapeHtml(item.result)}</strong></td></tr>`).join('');
-      const competitionPrRows = data.competitionPR.map(item => `<tr><td>${escapeHtml(item.label)}</td><td>${escapeHtml(item.event)}</td><td>${escapeHtml(item.record)}</td><td>${recordBadge(item.recordLabel)}<strong>${escapeHtml(item.result)}</strong></td></tr>`).join('');
+
+      const sessionPrRows = data.sessionPR.map(item => `<tr>
+        <td>${escapeHtml(item.label)}</td>
+        <td>${escapeHtml(item.event)}</td>
+        <td>${escapeHtml(item.record)}</td>
+        <td>${recordBadge(item.recordLabel)}<strong>${escapeHtml(item.result)}</strong></td>
+      </tr>`).join('');
+
+      const competitionPrRows = data.competitionPR.map(item => `<tr>
+        <td>${escapeHtml(item.label)}</td>
+        <td>${escapeHtml(item.event)}</td>
+        <td>${escapeHtml(item.record)}</td>
+        <td>${recordBadge(item.recordLabel)}<strong>${escapeHtml(item.result)}</strong></td>
+      </tr>`).join('');
 
       app.innerHTML = `
-        <div class="section-head"><div><div class="eyebrow" style="color:var(--blue)">Competitor profile</div><h1 class="page-title">${escapeHtml(competitorId || 'ID not assigned')}</h1><p class="profile-identity-name">${escapeHtml(data.name)}${delegateBadge(data.status)}</p><p class="page-subtitle">Personal records and participation history</p></div><button class="text-btn" onclick="showCompetitorsPage()">← All competitors</button></div>
-        <section class="profile-head"><div class="profile-overview"><div class="profile-stats"><div class="profile-stat"><strong>${formatCount(data.stats.events)}</strong><span>Events</span></div><div class="profile-stat"><strong>${formatCount(data.stats.cubingSessions)}</strong><span>Cubing sessions</span></div><div class="profile-stat"><strong>${formatCount(data.stats.competitions)}</strong><span>Mini competitions</span></div></div>${String(data.status || '').toLowerCase() === 'delegate' ? delegateBadge(data.status) : '<span class="pill">Competitor</span>'}</div></section>
-        <div class="section-head"><div><h2>Personal records</h2><p>Best single and average by event</p></div></div>
-        ${prRows ? `<div class="table-wrap"><table><thead><tr><th>Event</th><th>Single</th><th>Single date</th><th>Average</th><th>Average date</th></tr></thead><tbody>${prRows}</tbody></table></div>` : '<div class="empty">No personal records yet.</div>'}
-        <div class="section-head"><div><h2>Competition & session history</h2><p>All recorded event entries, including entries without results</p></div></div>
-        ${historyRows ? `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Session / competition</th><th>Type</th><th>Event</th><th>Status</th></tr></thead><tbody>${historyRows}</tbody></table></div>` : '<div class="empty">No participation history available.</div>'}
-        <div class="section-head"><div><h2>Cubing Session PR history</h2><p>Personal records achieved in cubing sessions</p></div></div>
-        ${sessionPrRows ? `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Event</th><th>Record type</th><th>Result</th></tr></thead><tbody>${sessionPrRows}</tbody></table></div>` : '<div class="empty">No cubing session PR history.</div>'}
-        <div class="section-head"><div><h2>Mini Competition PR history</h2><p>Personal records achieved in mini competitions</p></div></div>
-        ${competitionPrRows ? `<div class="table-wrap"><table><thead><tr><th>Competition / date</th><th>Event</th><th>Record type</th><th>Result</th></tr></thead><tbody>${competitionPrRows}</tbody></table></div>` : '<div class="empty">No mini competition PR history.</div>'}`;
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" style="color:var(--blue)">Competitor profile</div>
+            <h1 class="page-title">${escapeHtml(competitorId || 'ID not assigned')}</h1>
+            <p class="profile-identity-name">
+              ${escapeHtml(data.name)}${delegateBadge(data.status)}
+            </p>
+            <p class="page-subtitle">Personal records and participation history</p>
+          </div>
+          <button class="text-btn" onclick="showCompetitorsPage()">← All competitors</button>
+        </div>
+
+        <section class="profile-head">
+          <div class="profile-overview">
+            <div class="profile-stats">
+              <div class="profile-stat">
+                <strong>${formatCount(data.stats.events)}</strong>
+                <span>Events</span>
+              </div>
+              <div class="profile-stat">
+                <strong>${formatCount(data.stats.cubingSessions)}</strong>
+                <span>Cubing sessions</span>
+              </div>
+              <div class="profile-stat">
+                <strong>${formatCount(data.stats.competitions)}</strong>
+                <span>Mini competitions</span>
+              </div>
+            </div>
+            ${String(data.status || '').toLowerCase() === 'delegate'
+              ? delegateBadge(data.status)
+              : '<span class="pill">Competitor</span>'}
+          </div>
+        </section>
+
+        <div class="section-head">
+          <div>
+            <h2>Personal records</h2>
+            <p>Best single and average by event</p>
+          </div>
+        </div>
+
+        ${prRows
+          ? `<div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Event</th><th>Single</th><th>Single date</th>
+                    <th>Average</th><th>Average date</th>
+                  </tr>
+                </thead>
+                <tbody>${prRows}</tbody>
+              </table>
+            </div>`
+          : '<div class="empty">No personal records yet.</div>'}
+
+        <div class="section-head">
+          <div>
+            <h2>Competition & session history</h2>
+            <p>All recorded event entries, including entries without results</p>
+          </div>
+        </div>
+
+        ${historyRows
+          ? `<div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Date</th><th>Session / competition</th><th>Type</th><th>Event</th><th>Status</th></tr>
+                </thead>
+                <tbody>${historyRows}</tbody>
+              </table>
+            </div>`
+          : '<div class="empty">No participation history available.</div>'}
+
+        <div class="section-head">
+          <div>
+            <h2>Cubing Session PR history</h2>
+            <p>Personal records achieved in cubing sessions</p>
+          </div>
+        </div>
+
+        ${sessionPrRows
+          ? `<div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Date</th><th>Event</th><th>Record type</th><th>Result</th></tr>
+                </thead>
+                <tbody>${sessionPrRows}</tbody>
+              </table>
+            </div>`
+          : '<div class="empty">No cubing session PR history.</div>'}
+
+        <div class="section-head">
+          <div>
+            <h2>Mini Competition PR history</h2>
+            <p>Personal records achieved in mini competitions</p>
+          </div>
+        </div>
+
+        ${competitionPrRows
+          ? `<div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Competition / date</th><th>Event</th><th>Record type</th><th>Result</th></tr>
+                </thead>
+                <tbody>${competitionPrRows}</tbody>
+              </table>
+            </div>`
+          : '<div class="empty">No mini competition PR history.</div>'}`;
     }
 
     function showRankingsPage() {
       setActiveNav('rankings');
-      const events = cachedOverview && cachedOverview.events ? cachedOverview.events : ["3x3x3", "2x2x2"];
-      app.innerHTML = `<h1 class="page-title">Rankings</h1><p class="page-subtitle">Compare competitors by event and record type. In Average, open “Lihat 5 solve” to see which two solves are discarded.</p>
-        <div class="toolbar"><span id="rankingEventIcon" class="event-icon"></span><select id="rankingEvent" aria-label="Choose event">${events.map(event => `<option value="${escapeHtml(event)}">${escapeHtml(event)}</option>`).join('')}</select><select id="rankingType" aria-label="Choose record"><option value="single">Single</option><option value="average">Average</option></select><button class="text-btn" onclick="loadRankings()">Refresh rankings ↻</button></div><div id="rankingResults" class="loading">Loading rankings...</div>`;
-      if (events.includes('3x3x3')) document.getElementById('rankingEvent').value = '3x3x3';
-      document.getElementById('rankingEvent').addEventListener('change', () => { updateRankingEventIcon(); loadRankings(); });
+
+      const events = cachedOverview && cachedOverview.events
+        ? cachedOverview.events
+        : ["3x3x3", "2x2x2"];
+
+      app.innerHTML = `
+        <h1 class="page-title">Rankings</h1>
+        <p class="page-subtitle">
+          Compare competitors by event and record type.
+          In Average, open “Lihat 5 solve” to see which two solves are discarded.
+        </p>
+
+        <div class="toolbar">
+          <span id="rankingEventIcon" class="event-icon"></span>
+          <select id="rankingEvent" aria-label="Choose event">
+            ${events.map(event => `<option value="${escapeHtml(event)}">${escapeHtml(event)}</option>`).join('')}
+          </select>
+
+          <select id="rankingType" aria-label="Choose record">
+            <option value="single">Single</option>
+            <option value="average">Average</option>
+          </select>
+
+          <button class="text-btn" onclick="loadRankings()">Refresh rankings ↻</button>
+        </div>
+
+        <div id="rankingResults" class="loading">Loading rankings...</div>`;
+
+      if (events.includes('3x3x3')) {
+        document.getElementById('rankingEvent').value = '3x3x3';
+      }
+
+      document.getElementById('rankingEvent').addEventListener('change', () => {
+        updateRankingEventIcon();
+        loadRankings();
+      });
+
       document.getElementById('rankingType').addEventListener('change', loadRankings);
+
       updateRankingEventIcon();
       loadRankings();
     }
@@ -553,18 +1477,24 @@
     function updateRankingEventIcon() {
       const event = document.getElementById('rankingEvent')?.value;
       const target = document.getElementById('rankingEventIcon');
-      if (target) target.innerHTML = event ? eventIcon(event) : '';
+
+      if (target) {
+        target.innerHTML = event ? eventIcon(event) : '';
+      }
     }
 
     function loadRankings() {
       const event = document.getElementById('rankingEvent').value;
       const type = document.getElementById('rankingType').value;
       const target = document.getElementById('rankingResults');
+
       if (event.toLowerCase().includes('multi-blind') && type === 'average') {
         target.innerHTML = '<div class="empty">Average is not applicable to Multi-Blind.</div>';
         return;
       }
+
       target.innerHTML = '<div class="loading">Loading rankings...</div>';
+
       callServer('getWebsiteRankings', [event, type], items => {
         target.innerHTML = renderRankingRows(items, type);
       });
@@ -573,49 +1503,145 @@
     function showCompetitionsPage() {
       setActiveNav('competitions');
       showLoading('Loading competitions and sessions...');
+
       callServer('getWebsiteCompetitions', [], items => {
-        app.innerHTML = `<h1 class="page-title">Competitions & sessions</h1><p class="page-subtitle">Browse recorded mini competitions and cubing sessions.</p>
-          ${items.length ? `<div class="grid-cards">${items.map(item => `<button class="card card-button" data-competition="${escapeHtml(item.label)}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="pill">${escapeHtml(item.type)}</span><span class="card-meta">${escapeHtml(item.date)}</span></div><div class="card-title" style="margin-top:12px">${escapeHtml(item.label)}</div><div class="card-meta">${formatCount(item.participants)} ${item.participants === 1 ? 'competitor' : 'competitors'} · ${formatCount(item.events.length)} ${item.events.length === 1 ? 'event' : 'events'}</div></button>`).join('')}</div>` : '<div class="empty">No competitions or sessions found.</div>'}`;
+        app.innerHTML = `
+          <h1 class="page-title">Competitions & sessions</h1>
+          <p class="page-subtitle">Browse recorded mini competitions and cubing sessions.</p>
+
+          ${items.length
+            ? `<div class="grid-cards">
+                ${items.map(item => `<button class="card card-button" data-competition="${escapeHtml(item.label)}">
+                  <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+                    <span class="pill">${escapeHtml(item.type)}</span>
+                    <span class="card-meta">${escapeHtml(item.date)}</span>
+                  </div>
+                  <div class="card-title" style="margin-top:12px">${escapeHtml(item.label)}</div>
+                  <div class="card-meta">
+                    ${formatCount(item.participants)}
+                    ${item.participants === 1 ? 'competitor' : 'competitors'} ·
+                    ${formatCount(item.events.length)}
+                    ${item.events.length === 1 ? 'event' : 'events'}
+                  </div>
+                </button>`).join('')}
+              </div>`
+            : '<div class="empty">No competitions or sessions found.</div>'}`;
       });
     }
 
     function openCompetition(label) {
       showLoading('Loading session results...');
+
       callServer('getWebsiteCompetitionDetails', [label], data => {
-        const rows = data.participants.map(item => `<tr><td><button class="person-link" data-profile="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button>${delegateBadge(item.status)}${item.competitorId ? `<small class="competitor-id">${escapeHtml(item.competitorId)}</small>` : ''}</td><td>${escapeHtml(item.event)}</td><td>${recordBadge(item.bestRecordLabel)}${escapeHtml(item.best || '—')}</td><td>${recordBadge(item.averageRecordLabel)}${escapeHtml(item.average || '—')}</td><td>${escapeHtml(item.worst || '—')}</td></tr>`).join('');
-        app.innerHTML = `<div class="section-head"><div><span class="pill">${escapeHtml(data.type)}</span><h1 class="page-title" style="margin-top:10px">${escapeHtml(data.label)}</h1><p class="page-subtitle">${escapeHtml(data.date)} · Results sorted by average (best first) within each event.</p></div><button class="text-btn" onclick="showCompetitionsPage()">← Back</button></div>
-          ${rows ? `<div class="table-wrap"><table><thead><tr><th>Competitor</th><th>Event</th><th>Best</th><th>Average</th><th>Worst</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty">No event results found for this session.</div>'}`;
+        const rows = data.participants.map(item => `<tr>
+          <td>
+            <button class="person-link" data-profile="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button>
+            ${delegateBadge(item.status)}
+            ${item.competitorId ? `<small class="competitor-id">${escapeHtml(item.competitorId)}</small>` : ''}
+          </td>
+          <td>${escapeHtml(item.event)}</td>
+          <td>${recordBadge(item.bestRecordLabel)}${escapeHtml(item.best || '—')}</td>
+          <td>${recordBadge(item.averageRecordLabel)}${escapeHtml(item.average || '—')}</td>
+          <td>${escapeHtml(item.worst || '—')}</td>
+        </tr>`).join('');
+
+        app.innerHTML = `
+          <div class="section-head">
+            <div>
+              <span class="pill">${escapeHtml(data.type)}</span>
+              <h1 class="page-title" style="margin-top:10px">${escapeHtml(data.label)}</h1>
+              <p class="page-subtitle">
+                ${escapeHtml(data.date)} · Results sorted by average (best first) within each event.
+              </p>
+            </div>
+            <button class="text-btn" onclick="showCompetitionsPage()">← Back</button>
+          </div>
+
+          ${rows
+            ? `<div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>Competitor</th><th>Event</th><th>Best</th><th>Average</th><th>Worst</th></tr>
+                  </thead>
+                  <tbody>${rows}</tbody>
+                </table>
+              </div>`
+            : '<div class="empty">No event results found for this session.</div>'}`;
       });
     }
 
     function showMiniCompetitionPage() {
       setActiveNav('mini');
       showLoading('Loading mini competitions...');
+
       callServer('getWebsiteMiniCompetitionOverview', [], items => {
         miniCompetitions = items || [];
+
         if (!miniCompetitions.length) {
-          app.innerHTML = `<h1 class="page-title">Mini Competition</h1><p class="page-subtitle">Results, scrambles, and competitor groups.</p><div class="empty">No Mini Competition sheet found. Set the competition status in K1 and its name in L1.</div>`;
+          app.innerHTML = `
+            <h1 class="page-title">Mini Competition</h1>
+            <p class="page-subtitle">Results, scrambles, and competitor groups.</p>
+            <div class="empty">
+              No Mini Competition sheet found.
+              Set the competition status in K1 and its name in L1.
+            </div>`;
           return;
         }
-        if (!selectedMiniCompetition || !miniCompetitions.some(x => x.sheetName === selectedMiniCompetition)) {
+
+        if (!selectedMiniCompetition ||
+            !miniCompetitions.some(x => x.sheetName === selectedMiniCompetition)) {
           selectedMiniCompetition = miniCompetitions[0].sheetName;
         }
+
         renderMiniCompetitionPage();
       });
     }
 
     function renderMiniCompetitionPage() {
       const comp = miniCompetitions.find(x => x.sheetName === selectedMiniCompetition) || miniCompetitions[0];
-      const events = cachedOverview?.events || ['3x3x3','2x2x2','4x4x4','5x5x5','6x6x6','7x7x7','3x3x3 FMC','3x3x3 One-Handed','3x3x3 Blindfolded','Skewb','Pyraminx','Square-1','Clock','2x2x2 Blindfolded','2x2x2 Multi-Blind'];
-      app.innerHTML = `<div class="section-head"><div><h1 class="page-title">Mini Competition</h1><p class="page-subtitle">Competition data is read live from Google Sheets.</p></div><span class="pill">${escapeHtml(comp.status)}</span></div>
-        <div class="toolbar"><select id="miniCompetitionSelect" aria-label="Select competition">${miniCompetitions.map(x => `<option value="${escapeHtml(x.sheetName)}">${escapeHtml(x.name)} · ${escapeHtml(x.date)}</option>`).join('')}</select></div>
-        <div class="mini-tabs"><button class="mini-tab ${selectedMiniTab==='results'?'active':''}" onclick="switchMiniTab('results')">Results</button><button class="mini-tab ${selectedMiniTab==='scrambles'?'active':''}" onclick="switchMiniTab('scrambles')">Scrambles</button><button class="mini-tab ${selectedMiniTab==='groups'?'active':''}" onclick="switchMiniTab('groups')">Groups</button></div>
-        <div id="miniCompetitionContent" class="loading">Loading ${escapeHtml(selectedMiniTab)}...</div>`;
+
+      const events = cachedOverview?.events || [
+        '3x3x3','2x2x2','4x4x4','5x5x5','6x6x6','7x7x7',
+        '3x3x3 FMC','3x3x3 One-Handed','3x3x3 Blindfolded',
+        'Skewb','Pyraminx','Square-1','Clock',
+        '2x2x2 Blindfolded','2x2x2 Multi-Blind'
+      ];
+
+      app.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h1 class="page-title">Mini Competition</h1>
+            <p class="page-subtitle">Competition data is read live from Google Sheets.</p>
+          </div>
+          <span class="pill">${escapeHtml(comp.status)}</span>
+        </div>
+
+        <div class="toolbar">
+          <select id="miniCompetitionSelect" aria-label="Select competition">
+            ${miniCompetitions.map(x => `
+              <option value="${escapeHtml(x.sheetName)}">
+                ${escapeHtml(x.name)} · ${escapeHtml(x.date)}
+              </option>`).join('')}
+          </select>
+        </div>
+
+        <div class="mini-tabs">
+          <button class="mini-tab ${selectedMiniTab==='results'?'active':''}" onclick="switchMiniTab('results')">Results</button>
+          <button class="mini-tab ${selectedMiniTab==='scrambles'?'active':''}" onclick="switchMiniTab('scrambles')">Scrambles</button>
+          <button class="mini-tab ${selectedMiniTab==='groups'?'active':''}" onclick="switchMiniTab('groups')">Groups</button>
+        </div>
+
+        <div id="miniCompetitionContent" class="loading">
+          Loading ${escapeHtml(selectedMiniTab)}...
+        </div>`;
+
       document.getElementById('miniCompetitionSelect').value = selectedMiniCompetition;
+
       document.getElementById('miniCompetitionSelect').addEventListener('change', event => {
         selectedMiniCompetition = event.target.value;
         renderMiniCompetitionPage();
       });
+
       loadMiniCompetitionTab();
     }
 
@@ -625,7 +1651,13 @@
     }
 
     function miniEventPicker(events) {
-      return `<div class="event-picker">${events.map(event => `<button class="event-choice ${selectedMiniEvent===event?'active':''}" onclick="selectMiniEvent('${escapeHtml(event)}')">${eventIcon(event)}${escapeHtml(event)}</button>`).join('')}</div>`;
+      return `<div class="event-picker">
+        ${events.map(event => `
+          <button class="event-choice ${selectedMiniEvent===event?'active':''}"
+            onclick="selectMiniEvent('${escapeHtml(event)}')">
+            ${eventIcon(event)}${escapeHtml(event)}
+          </button>`).join('')}
+      </div>`;
     }
 
     function selectMiniEvent(event) {
@@ -636,38 +1668,116 @@
     function loadMiniCompetitionTab() {
       const target = document.getElementById('miniCompetitionContent');
       if (!target) return;
+
       const requestId = ++miniEventLoadRequest;
       const competitionName = selectedMiniCompetition;
       const tab = selectedMiniTab;
+
       target.innerHTML = '<div class="loading">Loading available events...</div>';
 
-      // Fetch only events that actually exist in this selected Mini Competition.
       callServer('getWebsiteMiniCompetitionEvents', [competitionName, tab], events => {
         if (!target.isConnected || requestId !== miniEventLoadRequest) return;
+
         events = Array.isArray(events) ? events : [];
+
         if (!events.length) {
           target.innerHTML = '<div class="empty">No events found in this Mini Competition.</div>';
           return;
         }
-        if (!events.includes(selectedMiniEvent)) selectedMiniEvent = events[0];
-        target.innerHTML = `${miniEventPicker(events)}<div class="loading">Loading ${escapeHtml(tab)}...</div>`;
 
-        const method = tab === 'results' ? 'getWebsiteMiniCompetitionResults' : tab === 'scrambles' ? 'getWebsiteMiniCompetitionScrambles' : 'getWebsiteMiniCompetitionGroups';
+        if (!events.includes(selectedMiniEvent)) {
+          selectedMiniEvent = events[0];
+        }
+
+        target.innerHTML = `${miniEventPicker(events)}
+          <div class="loading">Loading ${escapeHtml(tab)}...</div>`;
+
+        const method = tab === 'results'
+          ? 'getWebsiteMiniCompetitionResults'
+          : tab === 'scrambles'
+            ? 'getWebsiteMiniCompetitionScrambles'
+            : 'getWebsiteMiniCompetitionGroups';
+
         callServer(method, [competitionName, selectedMiniEvent], items => {
           if (!target.isConnected || requestId !== miniEventLoadRequest) return;
+
           if (tab === 'results') {
-            const rows = (items || []).map(item => `<tr><td><button class="person-link" data-profile="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button>${delegateBadge(item.status)}${item.competitorId ? `<small class="competitor-id">${escapeHtml(item.competitorId)}</small>` : ''}</td><td>${recordBadge(item.bestRecordLabel)}${escapeHtml(item.best)}</td><td>${recordBadge(item.averageRecordLabel)}${escapeHtml(item.average)}</td><td>${escapeHtml(item.worst)}</td></tr>`).join('');
-            target.innerHTML = `${miniEventPicker(events)}<p class="page-subtitle">Results sorted by average (best first).</p>${rows ? `<div class="table-wrap"><table><thead><tr><th>Competitor</th><th>Best</th><th>Average</th><th>Worst</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty">No results for this event yet.</div>'}`;
+            const rows = (items || []).map(item => `<tr>
+              <td>
+                <button class="person-link" data-profile="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button>
+                ${delegateBadge(item.status)}
+                ${item.competitorId ? `<small class="competitor-id">${escapeHtml(item.competitorId)}</small>` : ''}
+              </td>
+              <td>${recordBadge(item.bestRecordLabel)}${escapeHtml(item.best)}</td>
+              <td>${recordBadge(item.averageRecordLabel)}${escapeHtml(item.average)}</td>
+              <td>${escapeHtml(item.worst)}</td>
+            </tr>`).join('');
+
+            target.innerHTML = `${miniEventPicker(events)}
+              <p class="page-subtitle">Results sorted by average (best first).</p>
+              ${rows
+                ? `<div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr><th>Competitor</th><th>Best</th><th>Average</th><th>Worst</th></tr>
+                      </thead>
+                      <tbody>${rows}</tbody>
+                    </table>
+                  </div>`
+                : '<div class="empty">No results for this event yet.</div>'}`;
+
           } else if (tab === 'scrambles') {
             const grouped = {};
-            (items || []).forEach(item => (grouped[item.group] ||= []).push(item));
-            const html = Object.keys(grouped).map(group => `<section class="scramble-block"><h3>${escapeHtml(group)}</h3>${grouped[group].map(item => `<div class="scramble-block"><strong>Scramble ${escapeHtml(item.scrambleNumber)}</strong><div class="scramble-text">${escapeHtml(item.scramble)}</div></div>`).join('')}</section>`).join('');
-            target.innerHTML = `${miniEventPicker(events)}${html || '<div class="empty">Scrambles are not published until the corresponding group status in column Q is set to Completed.</div>'}`;
+
+            (items || []).forEach(item => {
+              (grouped[item.group] ||= []).push(item);
+            });
+
+            const html = Object.keys(grouped).map(group => `
+              <section class="scramble-block">
+                <h3>${escapeHtml(group)}</h3>
+                ${grouped[group].map(item => `
+                  <div class="scramble-block">
+                    <strong>Scramble ${escapeHtml(item.scrambleNumber)}</strong>
+                    <div class="scramble-text">${escapeHtml(item.scramble)}</div>
+                  </div>`).join('')}
+              </section>`).join('');
+
+            target.innerHTML = `${miniEventPicker(events)}
+              ${html || '<div class="empty">Scrambles are not published until the corresponding group status in column Q is set to Completed.</div>'}`;
+
           } else {
             const grouped = {};
-            (items || []).forEach(item => (grouped[item.group] ||= []).push(item));
-            const html = Object.keys(grouped).map(group => `<section class="panel" style="margin-bottom:12px"><h3>${escapeHtml(group)}</h3><div class="table-wrap"><table><thead><tr><th>Position</th><th>Competitor</th><th>Competitor ID</th></tr></thead><tbody>${grouped[group].map(item => `<tr><td>${escapeHtml(item.position || '—')}</td><td><button class="person-link" data-profile="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button>${delegateBadge(item.status)}</td><td>${escapeHtml(item.competitorId || '—')}</td></tr>`).join('')}</tbody></table></div></section>`).join('');
-            target.innerHTML = `${miniEventPicker(events)}${html || '<div class="empty">No groups configured for this event.</div>'}`;
+
+            (items || []).forEach(item => {
+              (grouped[item.group] ||= []).push(item);
+            });
+
+            const html = Object.keys(grouped).map(group => `
+              <section class="panel" style="margin-bottom:12px">
+                <h3>${escapeHtml(group)}</h3>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr><th>Position</th><th>Competitor</th><th>Competitor ID</th></tr>
+                    </thead>
+                    <tbody>
+                      ${grouped[group].map(item => `
+                        <tr>
+                          <td>${escapeHtml(item.position || '—')}</td>
+                          <td>
+                            <button class="person-link" data-profile="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button>
+                            ${delegateBadge(item.status)}
+                          </td>
+                          <td>${escapeHtml(item.competitorId || '—')}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </section>`).join('');
+
+            target.innerHTML = `${miniEventPicker(events)}
+              ${html || '<div class="empty">No groups configured for this event.</div>'}`;
           }
         });
       });
@@ -676,88 +1786,154 @@
     function showCompetitorsPage() {
       setActiveNav('competitors');
       showLoading('Loading competitors...');
+
       callServer('getWebsiteCompetitorDirectory', [], competitors => {
-        app.innerHTML = `<h1 class="page-title">Competitors</h1><p class="page-subtitle">Browse participants or search by name or Competitor ID.</p>
-          <input class="filter-input" id="directoryFilter" type="search" placeholder="Filter name or Competitor ID..." style="width:min(100%,420px);margin-bottom:15px">
-          <div id="competitorList" class="grid-cards">${renderCompetitorCards(competitors)}</div>`;
+        app.innerHTML = `
+          <h1 class="page-title">Competitors</h1>
+          <p class="page-subtitle">Browse participants or search by name or Competitor ID.</p>
+
+          <input class="filter-input" id="directoryFilter" type="search"
+            placeholder="Filter name or Competitor ID..."
+            style="width:min(100%,420px);margin-bottom:15px">
+
+          <div id="competitorList" class="grid-cards">
+            ${renderCompetitorCards(competitors)}
+          </div>`;
+
         document.getElementById('directoryFilter').addEventListener('input', event => {
           const q = event.target.value.toLowerCase();
-          const filtered = competitors.filter(person => person.name.toLowerCase().includes(q) || String(person.competitorId || '').toLowerCase().includes(q));
+
+          const filtered = competitors.filter(person =>
+            person.name.toLowerCase().includes(q) ||
+            String(person.competitorId || '').toLowerCase().includes(q)
+          );
+
           document.getElementById('competitorList').innerHTML = renderCompetitorCards(filtered);
         });
       });
     }
 
     function renderCompetitorCards(competitors) {
-      if (!competitors.length) return '<div class="empty">No competitors found.</div>';
-      return competitors.map(person => `<button class="card card-button" data-profile="${escapeHtml(person.name)}"><div class="card-title">${escapeHtml(person.name)}${delegateBadge(person.status)}</div>${person.competitorId ? `<div class="competitor-id">${escapeHtml(person.competitorId)}</div>` : ''}<div class="card-meta">View participant profile →</div></button>`).join('');
+      if (!competitors.length) {
+        return '<div class="empty">No competitors found.</div>';
+      }
+
+      return competitors.map(person => `
+        <button class="card card-button" data-profile="${escapeHtml(person.name)}">
+          <div class="card-title">
+            ${escapeHtml(person.name)}${delegateBadge(person.status)}
+          </div>
+          ${person.competitorId
+            ? `<div class="competitor-id">${escapeHtml(person.competitorId)}</div>`
+            : ''}
+          <div class="card-meta">View participant profile →</div>
+        </button>`).join('');
     }
 
     function renderSuggestions(people, requestId) {
       if (requestId !== searchRequest) return;
+
       if (!people || !people.length) {
         suggestions.innerHTML = '<div class="suggestion">No matching competitors</div>';
       } else {
-        suggestions.innerHTML = people.map(person => `<button class="suggestion" role="option" data-profile="${escapeHtml(person.name)}">${escapeHtml(person.name)}${delegateBadge(person.status)}<small>${person.competitorId ? `Competitor ID: ${escapeHtml(person.competitorId)} · ` : ''}Open competitor profile</small></button>`).join('');
+        suggestions.innerHTML = people.map(person => `
+          <button class="suggestion" role="option" data-profile="${escapeHtml(person.name)}">
+            ${escapeHtml(person.name)}${delegateBadge(person.status)}
+            <small>
+              ${person.competitorId ? `Competitor ID: ${person.competitorId} · ` : ''}
+              Open competitor profile
+            </small>
+          </button>`).join('');
       }
+
       suggestions.classList.add('show');
     }
 
     globalSearch.addEventListener('input', () => {
       clearTimeout(searchTimer);
+
       const query = globalSearch.value.trim();
-      if (!query) { suggestions.classList.remove('show'); return; }
+
+      if (!query) {
+        suggestions.classList.remove('show');
+        return;
+      }
+
       const requestId = ++searchRequest;
+
       searchTimer = setTimeout(() => {
-        callServer('searchWebsiteCompetitorSuggestions', [query], people => renderSuggestions(people, requestId));
+        callServer('searchWebsiteCompetitorSuggestions', [query], people => {
+          renderSuggestions(people, requestId);
+        });
       }, 220);
     });
 
     globalSearch.addEventListener('keydown', event => {
-      if (event.key === 'Escape') suggestions.classList.remove('show');
+      if (event.key === 'Escape') {
+        suggestions.classList.remove('show');
+      }
+
       if (event.key === 'Enter') {
         const first = suggestions.querySelector('button.suggestion');
-        if (first) first.click();
-        else if (globalSearch.value.trim()) searchAndOpen(globalSearch.value.trim());
+
+        if (first) {
+          first.click();
+        } else if (globalSearch.value.trim()) {
+          searchAndOpen(globalSearch.value.trim());
+        }
       }
     });
 
     document.addEventListener('click', event => {
       const profileButton = event.target.closest('[data-profile]');
+
       if (profileButton) {
         openProfile(profileButton.dataset.profile);
         return;
       }
+
       const competitionButton = event.target.closest('[data-competition]');
+
       if (competitionButton) {
         openCompetition(competitionButton.dataset.competition);
         return;
       }
-      if (!event.target.closest('.search-wrap')) suggestions.classList.remove('show');
+
+      if (!event.target.closest('.search-wrap')) {
+        suggestions.classList.remove('show');
+      }
     });
 
     const themeButton = document.getElementById('themeButton');
+
     function applyTheme(theme) {
       document.body.classList.toggle('dark', theme === 'dark');
       themeButton.textContent = theme === 'dark' ? '☀' : '☾';
     }
+
     themeButton.addEventListener('click', () => {
       const next = document.body.classList.contains('dark') ? 'light' : 'dark';
       localStorage.setItem('cubing-theme', next);
       applyTheme(next);
     });
-    applyTheme(localStorage.getItem('cubing-theme') || 'light');
 
+    applyTheme(localStorage.getItem('cubing-theme') || 'light');
 
     // =========================================================
     // REGISTRATION
     // =========================================================
 
     function renderEventCheckboxes(events, prefix) {
-      return `<div class="event-checks">${(events || []).map((event, index) => {
-        const id = `${prefix}_${index}`;
-        return `<label class="event-check" for="${id}"><input id="${id}" type="checkbox" value="${escapeHtml(event)}" data-event-check> ${eventIcon(event)} ${escapeHtml(event)}</label>`;
-      }).join('')}</div>`;
+      return `<div class="event-checks">
+        ${(events || []).map((event, index) => {
+          const id = `${prefix}_${index}`;
+
+          return `<label class="event-check" for="${id}">
+            <input id="${id}" type="checkbox" value="${escapeHtml(event)}" data-event-check>
+            ${eventIcon(event)} ${escapeHtml(event)}
+          </label>`;
+        }).join('')}
+      </div>`;
     }
 
     function selectedEvents(container) {
@@ -768,27 +1944,61 @@
     function showRegistrationPage() {
       setActiveNav('registration');
       showLoading('Loading open registrations...');
+
       callServer('getRegistrationCompetitions', [], competitions => {
         if (!competitions || !competitions.length) {
-          app.innerHTML = `<h1 class="page-title">Mini Competition Registration</h1>
+          app.innerHTML = `
+            <h1 class="page-title">Mini Competition Registration</h1>
             <p class="page-subtitle">Register for an upcoming community Mini Competition.</p>
             <div class="empty">There are currently no open registrations.</div>`;
           return;
         }
 
-        app.innerHTML = `<h1 class="page-title">Mini Competition Registration</h1>
-          <p class="page-subtitle">Submit your registration. It will remain Pending until a Delegate reviews it.</p>
+        app.innerHTML = `
+          <h1 class="page-title">Mini Competition Registration</h1>
+          <p class="page-subtitle">
+            Submit your registration. It will remain Pending until a Delegate reviews it.
+          </p>
+
           <form id="registrationForm" class="form-panel">
             <div class="form-grid">
-              <div class="form-field"><label for="regFullName">Full name</label><input id="regFullName" name="fullName" required minlength="2" autocomplete="name" placeholder="Enter your full name"></div>
-              <div class="form-field"><label for="regCompetition">Mini Competition</label><select id="regCompetition" name="competitionId" required>${competitions.map(item => `<option value="${escapeHtml(item.competitionId)}">${escapeHtml(item.name)} · ${escapeHtml(item.dateLabel)}</option>`).join('')}</select></div>
+              <div class="form-field">
+                <label for="regFullName">Full name</label>
+                <input id="regFullName" name="fullName" required minlength="2"
+                  autocomplete="name" placeholder="Enter your full name">
+              </div>
+
+              <div class="form-field">
+                <label for="regCompetition">Mini Competition</label>
+                <select id="regCompetition" name="competitionId" required>
+                  ${competitions.map(item => `
+                    <option value="${escapeHtml(item.competitionId)}">
+                      ${escapeHtml(item.name)} · ${escapeHtml(item.dateLabel)}
+                    </option>`).join('')}
+                </select>
+              </div>
             </div>
-            <div class="form-field"><label for="regExisting">Have you competed in this Cubing Database before?</label>
-              <select id="regExisting" name="existingCompetitor"><option value="no">No, this is my first time</option><option value="yes">Yes, I already have an Internal Competitor ID</option></select>
+
+            <div class="form-field">
+              <label for="regExisting">Have you competed in this Cubing Database before?</label>
+              <select id="regExisting" name="existingCompetitor">
+                <option value="no">No, this is my first time</option>
+                <option value="yes">Yes, I already have an Internal Competitor ID</option>
+              </select>
             </div>
-            <div class="form-field" id="regIdField" style="display:none"><label for="regCompetitorId">Internal Competitor ID</label><input id="regCompetitorId" name="competitorId" placeholder="e.g. 2026JADO01"></div>
-            <div class="form-field"><label>Available events</label><div id="registrationEvents"></div></div>
+
+            <div class="form-field" id="regIdField" style="display:none">
+              <label for="regCompetitorId">Internal Competitor ID</label>
+              <input id="regCompetitorId" name="competitorId" placeholder="e.g. 2026JADO01">
+            </div>
+
+            <div class="form-field">
+              <label>Available events</label>
+              <div id="registrationEvents"></div>
+            </div>
+
             <p class="hint" id="registrationDeadline"></p>
+
             <button class="primary-btn" type="submit">Submit registration</button>
             <div id="registrationMessage" class="hint" style="margin-top:12px"></div>
           </form>`;
@@ -801,25 +2011,36 @@
         function updateCompetitionOptions() {
           const selected = competitions.find(item => item.competitionId === compSelect.value);
           const eventBox = document.getElementById('registrationEvents');
-          eventBox.innerHTML = selected ? renderEventCheckboxes(selected.events, 'regEvent') : '';
+
+          eventBox.innerHTML = selected
+            ? renderEventCheckboxes(selected.events, 'regEvent')
+            : '';
+
           document.getElementById('registrationDeadline').textContent =
             selected ? `Registration deadline: ${selected.deadlineLabel}` : '';
         }
+
         function updateExistingField() {
           const yes = existingSelect.value === 'yes';
+
           idField.style.display = yes ? '' : 'none';
           idInput.required = yes;
+
           if (!yes) idInput.value = '';
         }
+
         compSelect.addEventListener('change', updateCompetitionOptions);
         existingSelect.addEventListener('change', updateExistingField);
+
         updateCompetitionOptions();
         updateExistingField();
 
         document.getElementById('registrationForm').addEventListener('submit', event => {
           event.preventDefault();
+
           const message = document.getElementById('registrationMessage');
           const submit = event.target.querySelector('button[type="submit"]');
+
           const payload = {
             fullName: document.getElementById('regFullName').value.trim(),
             competitionId: compSelect.value,
@@ -827,15 +2048,21 @@
             competitorId: idInput.value.trim(),
             events: selectedEvents(document.getElementById('registrationEvents'))
           };
+
           if (!payload.events.length) {
             message.textContent = 'Choose at least one event.';
             return;
           }
+
           submit.disabled = true;
           message.textContent = 'Submitting registration...';
+
           securePost('submitCompetitionRegistration', payload, result => {
             submit.disabled = false;
-            message.textContent = `Registration submitted. Your registration ID is ${result.registrationId}. Status: Pending.`;
+
+            message.textContent =
+              `Registration submitted. Your registration ID is ${result.registrationId}. Status: Pending.`;
+
             event.target.reset();
             updateCompetitionOptions();
             updateExistingField();
@@ -850,25 +2077,46 @@
 
     function showAdminPage() {
       setActiveNav('admin');
+
       if (!delegateSessionToken) {
         renderAdminLogin();
         return;
       }
+
       showLoading('Verifying Delegate access...');
-      securePost('getAdminDashboard', { sessionToken: delegateSessionToken }, data => {
+
+      securePost('getAdminDashboard', {
+        sessionToken: delegateSessionToken
+      }, data => {
         renderAdminDashboard(data);
       });
     }
 
     function renderAdminLogin() {
-      app.innerHTML = `<h1 class="page-title">Delegate Dashboard</h1>
+      app.innerHTML = `
+        <h1 class="page-title">Delegate Dashboard</h1>
         <p class="page-subtitle">Login menggunakan akun admin Delegate.</p>
+
         <section class="form-panel">
           <h3>Delegate authentication</h3>
-          <p class="hint">Hanya akun yang terdaftar di Admin Accounts dan masih memiliki Status = Delegate di Competitors yang dapat mengakses dashboard.</p>
+          <p class="hint">
+            Hanya akun yang terdaftar di Admin Accounts dan masih memiliki
+            Status = Delegate di Competitors yang dapat mengakses dashboard.
+          </p>
+
           <form id="delegateLoginForm">
-            <div class="form-field"><label for="adminUsername">Username</label><input id="adminUsername" name="username" autocomplete="username" required minlength="3"></div>
-            <div class="form-field"><label for="adminPassword">Password</label><input id="adminPassword" name="password" type="password" autocomplete="current-password" required></div>
+            <div class="form-field">
+              <label for="adminUsername">Username</label>
+              <input id="adminUsername" name="username"
+                autocomplete="username" required minlength="3">
+            </div>
+
+            <div class="form-field">
+              <label for="adminPassword">Password</label>
+              <input id="adminPassword" name="password" type="password"
+                autocomplete="current-password" required>
+            </div>
+
             <button class="primary-btn" id="adminLoginButton" type="submit">Login</button>
             <p class="hint" id="adminLoginMessage"></p>
           </form>
@@ -876,15 +2124,23 @@
 
       document.getElementById('delegateLoginForm').addEventListener('submit', event => {
         event.preventDefault();
+
         const button = document.getElementById('adminLoginButton');
         const message = document.getElementById('adminLoginMessage');
+
         const username = document.getElementById('adminUsername').value.trim();
         const password = document.getElementById('adminPassword').value;
+
         button.disabled = true;
         message.textContent = 'Signing in...';
-        securePost('loginDelegate', { username: username, password: password }, result => {
+
+        securePost('loginDelegate', {
+          username: username,
+          password: password
+        }, result => {
           button.disabled = false;
           delegateSessionToken = result.sessionToken;
+
           document.getElementById('adminPassword').value = '';
           showAdminPage();
         });
@@ -894,55 +2150,157 @@
     function renderAdminDashboard(data) {
       const registrations = data.registrations || [];
       const competitions = data.competitions || [];
-      const pending = registrations.filter(item => String(item.status).toLowerCase() === 'pending');
 
-      app.innerHTML = `<div class="section-head"><div><h1 class="page-title">Delegate Dashboard</h1>
-        <p class="page-subtitle">Signed in as ${escapeHtml(data.delegate.name)}${delegateBadge('Delegate')} · ${escapeHtml(data.delegate.username)}</p></div>
-        <button class="text-btn" onclick="delegateSessionToken='';showAdminPage()">Sign out</button></div>
+      const pending = registrations.filter(item =>
+        String(item.status).toLowerCase() === 'pending'
+      );
+
+      app.innerHTML = `
+        <div class="section-head">
+          <div>
+            <h1 class="page-title">Delegate Dashboard</h1>
+            <p class="page-subtitle">
+              Signed in as ${escapeHtml(data.delegate.name)}
+              ${delegateBadge('Delegate')} · ${escapeHtml(data.delegate.username)}
+            </p>
+          </div>
+          <button class="text-btn" onclick="delegateSessionToken='';showAdminPage()">Sign out</button>
+        </div>
 
         <section class="form-panel">
           <h2>Create Mini Competition</h2>
-          <p class="hint">Create the competition and define its registration deadline and available events. The result sheet will be created automatically.</p>
+          <p class="hint">
+            Create the competition and define its registration deadline and available events.
+            The result sheet will be created automatically.
+          </p>
+
           <form id="createCompetitionForm">
             <div class="form-grid">
-              <div class="form-field"><label for="adminCompName">Competition name</label><input id="adminCompName" required placeholder="e.g. January Mini Competition"></div>
-              <div class="form-field"><label for="adminCompDate">Competition date</label><input id="adminCompDate" type="date" required></div>
-              <div class="form-field"><label for="adminCompDeadline">Registration deadline</label><input id="adminCompDeadline" type="date" required></div>
+              <div class="form-field">
+                <label for="adminCompName">Competition name</label>
+                <input id="adminCompName" required placeholder="e.g. January Mini Competition">
+              </div>
+
+              <div class="form-field">
+                <label for="adminCompDate">Competition date</label>
+                <input id="adminCompDate" type="date" required>
+              </div>
+
+              <div class="form-field">
+                <label for="adminCompDeadline">Registration deadline</label>
+                <input id="adminCompDeadline" type="date" required>
+              </div>
             </div>
-            <div class="form-field"><label>Available events</label>${renderEventCheckboxes(['3x3x3','2x2x2','4x4x4','5x5x5','6x6x6','7x7x7','3x3x3 FMC','3x3x3 One-Handed','3x3x3 Blindfolded','Skewb','Pyraminx','Square-1','Clock','2x2x2 Blindfolded','2x2x2 Multi-Blind'], 'adminEvent')}</div>
+
+            <div class="form-field">
+              <label>Available events</label>
+              ${renderEventCheckboxes([
+                '3x3x3','2x2x2','4x4x4','5x5x5','6x6x6','7x7x7',
+                '3x3x3 FMC','3x3x3 One-Handed','3x3x3 Blindfolded',
+                'Skewb','Pyraminx','Square-1','Clock',
+                '2x2x2 Blindfolded','2x2x2 Multi-Blind'
+              ], 'adminEvent')}
+            </div>
+
             <button class="primary-btn" type="submit">Create Mini Competition</button>
             <span id="adminCompetitionMessage" class="hint"></span>
           </form>
         </section>
 
-        <div class="section-head"><div><h2>Mini Competitions</h2><p>Manage registration availability.</p></div></div>
-        ${competitions.length ? competitions.map(comp => `<div class="registration-card">
-          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-            <div><h3>${escapeHtml(comp.name)}</h3><div class="hint">${escapeHtml(comp.dateLabel)} · Deadline: ${escapeHtml(comp.deadlineLabel)} · ${escapeHtml(comp.events.join(', '))}</div></div>
-            <span class="status-pill ${comp.status.toLowerCase() === 'open' ? 'accepted' : 'rejected'}">${escapeHtml(comp.status)}</span>
+        <div class="section-head">
+          <div>
+            <h2>Mini Competitions</h2>
+            <p>Manage registration availability.</p>
           </div>
-          <div class="admin-actions"><button class="secondary-btn" onclick="changeCompetitionStatus('${escapeHtml(comp.competitionId)}','${comp.status.toLowerCase() === 'open' ? 'Closed' : 'Open'}')">${comp.status.toLowerCase() === 'open' ? 'Close registration' : 'Open registration'}</button></div>
-        </div>`).join('') : '<div class="empty">No Mini Competition has been created.</div>'}
+        </div>
 
-        <div class="section-head"><div><h2>Registrations</h2><p>${pending.length} pending · ${registrations.length} total</p></div></div>
-        ${registrations.length ? registrations.map(item => `<div class="registration-card">
-          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-            <div><h3>${escapeHtml(item.fullName)}${delegateBadge(item.participantStatus)}</h3><div class="hint">${escapeHtml(item.competitionName)} · ${escapeHtml(item.submittedAt)}</div></div>
-            <span class="status-pill ${String(item.status).toLowerCase()}">${escapeHtml(item.status)}</span>
+        ${competitions.length
+          ? competitions.map(comp => `
+              <div class="registration-card">
+                <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                  <div>
+                    <h3>${escapeHtml(comp.name)}</h3>
+                    <div class="hint">
+                      ${escapeHtml(comp.dateLabel)} ·
+                      Deadline: ${escapeHtml(comp.deadlineLabel)} ·
+                      ${escapeHtml(comp.events.join(', '))}
+                    </div>
+                  </div>
+
+                  <span class="status-pill ${comp.status.toLowerCase() === 'open' ? 'accepted' : 'rejected'}">
+                    ${escapeHtml(comp.status)}
+                  </span>
+                </div>
+
+                <div class="admin-actions">
+                  <button class="secondary-btn"
+                    onclick="changeCompetitionStatus(
+                      '${escapeHtml(comp.competitionId)}',
+                      '${comp.status.toLowerCase() === 'open' ? 'Closed' : 'Open'}'
+                    )">
+                    ${comp.status.toLowerCase() === 'open' ? 'Close registration' : 'Open registration'}
+                  </button>
+                </div>
+              </div>`).join('')
+          : '<div class="empty">No Mini Competition has been created.</div>'}
+
+        <div class="section-head">
+          <div>
+            <h2>Registrations</h2>
+            <p>${pending.length} pending · ${registrations.length} total</p>
           </div>
-          <p class="hint">${escapeHtml(item.events.join(', '))} · ${item.existingCompetitor === 'Yes' ? 'Existing competitor · ' + escapeHtml(item.competitorId) : 'New competitor'}</p>
-          ${item.status.toLowerCase() === 'pending' ? `<div class="admin-actions"><button class="primary-btn" onclick="reviewRegistration('${escapeHtml(item.registrationId)}','accepted')">Approve</button><button class="danger-btn" onclick="reviewRegistration('${escapeHtml(item.registrationId)}','rejected')">Reject</button></div>` : `<p class="hint">Reviewed by ${escapeHtml(item.reviewedBy || '—')}</p>`}
-        </div>`).join('') : '<div class="empty">No registrations submitted yet.</div>'}`;
+        </div>
+
+        ${registrations.length
+          ? registrations.map(item => `
+              <div class="registration-card">
+                <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                  <div>
+                    <h3>${escapeHtml(item.fullName)}${delegateBadge(item.participantStatus)}</h3>
+                    <div class="hint">
+                      ${escapeHtml(item.competitionName)} · ${escapeHtml(item.submittedAt)}
+                    </div>
+                  </div>
+
+                  <span class="status-pill ${String(item.status).toLowerCase()}">
+                    ${escapeHtml(item.status)}
+                  </span>
+                </div>
+
+                <p class="hint">
+                  ${escapeHtml(item.events.join(', '))} ·
+                  ${item.existingCompetitor === 'Yes'
+                    ? 'Existing competitor · ' + escapeHtml(item.competitorId)
+                    : 'New competitor'}
+                </p>
+
+                ${item.status.toLowerCase() === 'pending'
+                  ? `<div class="admin-actions">
+                      <button class="primary-btn"
+                        onclick="reviewRegistration('${escapeHtml(item.registrationId)}','accepted')">
+                        Approve
+                      </button>
+                      <button class="danger-btn"
+                        onclick="reviewRegistration('${escapeHtml(item.registrationId)}','rejected')">
+                        Reject
+                      </button>
+                    </div>`
+                  : `<p class="hint">Reviewed by ${escapeHtml(item.reviewedBy || '—')}</p>`}
+              </div>`).join('')
+          : '<div class="empty">No registrations submitted yet.</div>'}`;
 
       document.getElementById('createCompetitionForm').addEventListener('submit', event => {
         event.preventDefault();
+
         const form = event.target;
         const message = document.getElementById('adminCompetitionMessage');
         const events = selectedEvents(form);
+
         if (!events.length) {
           message.textContent = 'Choose at least one event.';
           return;
         }
+
         const competition = {
           name: document.getElementById('adminCompName').value.trim(),
           date: document.getElementById('adminCompDate').value,
@@ -950,8 +2308,13 @@
           events: events,
           status: 'Open'
         };
+
         message.textContent = 'Creating Mini Competition...';
-        securePost('saveMiniCompetition', { sessionToken: delegateSessionToken, competition: competition }, result => {
+
+        securePost('saveMiniCompetition', {
+          sessionToken: delegateSessionToken,
+          competition: competition
+        }, result => {
           message.textContent = 'Mini Competition created successfully.';
           showAdminPage();
         });
@@ -959,7 +2322,10 @@
     }
 
     function reviewRegistration(registrationId, decision) {
-      const note = decision === 'rejected' ? (prompt('Optional rejection note:') || '') : '';
+      const note = decision === 'rejected'
+        ? (prompt('Optional rejection note:') || '')
+        : '';
+
       securePost('reviewCompetitionRegistration', {
         sessionToken: delegateSessionToken,
         registrationId: registrationId,
@@ -978,8 +2344,12 @@
 
     // Open a profile directly when the URL contains ?profile=Name.
     const initialProfile = new URLSearchParams(window.location.search).get('profile');
-    if (initialProfile) openProfile(initialProfile);
-    else showHome();
+
+    if (initialProfile) {
+      openProfile(initialProfile);
+    } else {
+      showHome();
+    }
   </script>
 </body>
 </html>
