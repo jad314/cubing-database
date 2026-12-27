@@ -192,6 +192,35 @@
       .hero-search { flex-direction:column; }
       .hero-search button { height:43px; }
     }
+
+    .form-panel { background:var(--surface); border:1px solid var(--line); border-radius:13px; padding:20px; margin:14px 0; box-shadow:var(--shadow); }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+    .form-field { display:flex; flex-direction:column; gap:6px; margin:9px 0; }
+    .form-field label { font-size:12px; font-weight:800; color:var(--muted); }
+    .form-field input,.form-field select,.form-field textarea { width:100%; min-height:42px; border:1px solid var(--line); background:var(--surface); color:var(--text); border-radius:9px; padding:10px 12px; }
+    .primary-btn,.secondary-btn,.danger-btn { border:0; border-radius:9px; padding:10px 15px; font-weight:800; }
+    .primary-btn { background:var(--blue); color:white; }
+    .secondary-btn { background:var(--blue-soft); color:var(--blue); }
+    .danger-btn { background:#fce8e8; color:#a22; }
+    .event-checks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:10px 0 16px; }
+    .event-check { display:flex; align-items:center; gap:8px; padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:var(--surface); font-size:13px; }
+    .event-check input { accent-color:var(--blue); }
+    .status-pill { display:inline-flex; border-radius:99px; padding:4px 9px; font-size:11px; font-weight:850; background:var(--surface-2); color:var(--muted); }
+    .status-pill.pending { color:#946200; background:#fff2cc; }
+    .status-pill.accepted { color:#176b46; background:#dff2e8; }
+    .status-pill.rejected { color:#a22; background:#fce8e8; }
+    .admin-actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+    .registration-card { padding:16px; border:1px solid var(--line); border-radius:11px; background:var(--surface); margin:10px 0; }
+    .registration-card h3 { margin:0 0 5px; }
+    .hint { color:var(--muted); font-size:12px; }
+    .role-pill { display:inline-flex; margin-left:6px; padding:3px 7px; border-radius:6px; font-size:10px; font-weight:900; background:var(--surface-2); color:var(--muted); vertical-align:middle; }
+    .role-pill.delegate { color:#8a5a00; background:#fff0c2; }
+    @media (max-width:760px) {
+      .form-grid,.event-checks { grid-template-columns:1fr; }
+      .topbar-inner { flex-wrap:wrap; gap:10px; }
+      nav { order:3; width:100%; overflow-x:auto; }
+      .search-wrap { width:min(100%,260px); }
+    }
   </style>
 </head>
 <body>
@@ -207,6 +236,8 @@
         <button class="nav-btn" data-page="competitions" onclick="showCompetitionsPage()">Competitions</button>
         <button class="nav-btn" data-page="mini" onclick="showMiniCompetitionPage()">Mini Competition</button>
         <button class="nav-btn" data-page="competitors" onclick="showCompetitorsPage()">Competitors</button>
+        <button class="nav-btn" data-page="registration" onclick="showRegistrationPage()">Registration</button>
+        <button class="nav-btn" data-page="admin" onclick="showAdminPage()">Admin</button>
       </nav>
       <div class="search-wrap">
         <span class="search-icon">⌕</span>
@@ -235,6 +266,9 @@
     let selectedMiniEvent = '3x3x3';
     let selectedMiniTab = 'results';
     let miniEventLoadRequest = 0;
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyOlfoZQyMXMh-vqWKvgWFVpqjjzcLxrgvZPjP_6_GR0JFrTOtnpORtMwOLTId8ymDyWg/exec';
+    let delegateSessionToken = '';
+    let postRequestCounter = 0;
 
     const EVENT_ICON_CLASSES = {
       '3x3x3':'event-333','2x2x2':'event-222','4x4x4':'event-444','5x5x5':'event-555',
@@ -247,6 +281,12 @@
       const cls = EVENT_ICON_CLASSES[event] || 'event-333';
       return `<span class="cubing-icon ${cls} event-icon" aria-hidden="true"></span>`;
     }
+    function delegateBadge(status) {
+      return String(status || '').trim().toLowerCase() === 'delegate'
+        ? '<span class="role-pill delegate">DELEGATE</span>'
+        : '';
+    }
+
     function recordBadge(label) {
       return label ? `<span class="record-label ${escapeHtml(label)}">${escapeHtml(label)}</span>` : '';
     }
@@ -277,46 +317,107 @@
       return Number(value || 0).toLocaleString('en-US');
     }
 
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyOlfoZQyMXMh-vqWKvgWFVpqjjzcLxrgvZPjP_6_GR0JFrTOtnpORtMwOLTId8ymDyWg/exec';
-    let jsonpCounter = 0;
-
-    function callServer(method, args, success, failure) {
-      if (!API_URL || API_URL.includes('PASTE_YOUR_')) {
-        const error = new Error('Masukkan URL Google Apps Script Web App pada konstanta API_URL di index.html.');
-        if (failure) failure(error); else showError(error);
+    function callServer(method, args, success) {
+      if (window.google && google.script && google.script.run) {
+        const runner = google.script.run
+          .withSuccessHandler(success)
+          .withFailureHandler(showError);
+        runner[method].apply(runner, args || []);
         return;
       }
-      const callbackName = `cubingJsonp_${Date.now()}_${++jsonpCounter}`;
+
+      if (!API_URL || API_URL.indexOf('PASTE_') === 0) {
+        showError('API_URL belum diisi dengan URL deployment Apps Script /exec.');
+        return;
+      }
+
+      const callbackName = 'cubingJsonp_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
       const script = document.createElement('script');
-      const params = new URLSearchParams({action: method, args: JSON.stringify(args || []), callback: callbackName});
-      let finished = false;
-      const cleanup = () => {
-        if (finished) return;
-        finished = true;
-        delete window[callbackName];
-        script.remove();
-        clearTimeout(timeout);
-      };
-      const timeout = setTimeout(() => {
-        cleanup();
-        const error = new Error('Request timeout. Periksa URL deployment Apps Script dan koneksi internet.');
-        if (failure) failure(error); else showError(error);
-      }, 30000);
+      const params = new URLSearchParams();
+      params.set('action', method);
+      params.set('args', JSON.stringify(args || []));
+      params.set('callback', callbackName);
+
       window[callbackName] = response => {
-        cleanup();
-        if (response && response.ok) { if (success) success(response.data); }
-        else {
-          const error = new Error(response && response.error ? response.error : 'Apps Script API request failed.');
-          if (failure) failure(error); else showError(error);
+        try {
+          if (!response || !response.ok) throw new Error(response && response.error ? response.error : 'API request failed.');
+          success(response.data);
+        } catch (error) {
+          showError(error);
+        } finally {
+          delete window[callbackName];
+          script.remove();
         }
       };
       script.onerror = () => {
-        cleanup();
-        const error = new Error('Tidak dapat menghubungi Apps Script API. Periksa URL dan deployment.');
-        if (failure) failure(error); else showError(error);
+        delete window[callbackName];
+        script.remove();
+        showError('Tidak dapat menghubungi server Apps Script.');
       };
-      script.src = `${API_URL}?${params.toString()}`;
-      document.head.appendChild(script);
+      script.src = API_URL + (API_URL.includes('?') ? '&' : '?') + params.toString();
+      document.body.appendChild(script);
+    }
+
+    function securePost(action, payload, success) {
+      if (window.google && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(success)
+          .withFailureHandler(showError)
+          .handleWebsitePostAction(action, payload || {});
+        return;
+      }
+
+      if (!API_URL || API_URL.indexOf('PASTE_') === 0) {
+        showError('API_URL belum diisi dengan URL deployment Apps Script /exec.');
+        return;
+      }
+
+      const requestId = 'post_' + (++postRequestCounter) + '_' + Date.now();
+      const iframeName = 'cubing_post_frame_' + requestId;
+      const iframe = document.createElement('iframe');
+      iframe.name = iframeName;
+      iframe.style.display = 'none';
+      document.body.appendChild(iframe);
+
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = API_URL;
+      form.target = iframeName;
+      form.style.display = 'none';
+
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'payload';
+      input.value = JSON.stringify({ requestId, action, payload: payload || {} });
+      form.appendChild(input);
+      document.body.appendChild(form);
+
+      const timeout = setTimeout(() => {
+        cleanup();
+        showError('Server tidak merespons. Coba lagi.');
+      }, 45000);
+
+      function cleanup() {
+        clearTimeout(timeout);
+        window.removeEventListener('message', onMessage);
+        form.remove();
+        iframe.remove();
+      }
+
+      function onMessage(event) {
+        if (event.source !== iframe.contentWindow) return;
+        const message = event.data;
+        if (!message || message.requestId !== requestId) return;
+        cleanup();
+        if (!message.result || !message.result.ok) {
+          showError(message.result && message.result.error ? message.result.error : 'Permintaan gagal.');
+          return;
+        }
+        success(message.result.data);
+      }
+
+      window.addEventListener('message', onMessage);
+      form.submit();
     }
 
     function renderStats(stats) {
@@ -355,7 +456,7 @@
       if (!items || !items.length) return '<div class="empty">No rankings available for this event yet.</div>';
       const isAverage = recordType === 'average';
       return `<div class="table-wrap"><table><thead><tr><th>Rank</th><th>Competitor</th><th>Result</th><th>Achieved</th>${isAverage ? '<th>Average details</th>' : ''}</tr></thead><tbody>
-        ${items.map(item => `<tr><td class="rank">${item.rank}</td><td><button class="person-link" data-profile="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button>${item.competitorId ? `<small class="competitor-id">${escapeHtml(item.competitorId)}</small>` : ''}</td><td>${recordBadge(item.recordLabel)}<strong>${escapeHtml(item.result)}</strong></td><td>${escapeHtml(item.date || '—')}</td>${isAverage ? `<td>${renderAverageBreakdown(item.averageBreakdown)}</td>` : ''}</tr>`).join('')}
+        ${items.map(item => `<tr><td class="rank">${item.rank}</td><td><button class="person-link" data-profile="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button>${delegateBadge(item.status)}${item.competitorId ? `<small class="competitor-id">${escapeHtml(item.competitorId)}</small>` : ''}</td><td>${recordBadge(item.recordLabel)}<strong>${escapeHtml(item.result)}</strong></td><td>${escapeHtml(item.date || '—')}</td>${isAverage ? `<td>${renderAverageBreakdown(item.averageBreakdown)}</td>` : ''}</tr>`).join('')}
       </tbody></table></div>`;
     }
 
@@ -417,8 +518,8 @@
       const competitionPrRows = data.competitionPR.map(item => `<tr><td>${escapeHtml(item.label)}</td><td>${escapeHtml(item.event)}</td><td>${escapeHtml(item.record)}</td><td>${recordBadge(item.recordLabel)}<strong>${escapeHtml(item.result)}</strong></td></tr>`).join('');
 
       app.innerHTML = `
-        <div class="section-head"><div><div class="eyebrow" style="color:var(--blue)">Competitor profile</div><h1 class="page-title">${escapeHtml(competitorId || 'ID not assigned')}</h1><p class="profile-identity-name">${escapeHtml(data.name)}</p><p class="page-subtitle">Personal records and participation history</p></div><button class="text-btn" onclick="showCompetitorsPage()">← All competitors</button></div>
-        <section class="profile-head"><div class="profile-overview"><div class="profile-stats"><div class="profile-stat"><strong>${formatCount(data.stats.events)}</strong><span>Events</span></div><div class="profile-stat"><strong>${formatCount(data.stats.cubingSessions)}</strong><span>Cubing sessions</span></div><div class="profile-stat"><strong>${formatCount(data.stats.competitions)}</strong><span>Mini competitions</span></div></div><span class="pill">Competitor</span></div></section>
+        <div class="section-head"><div><div class="eyebrow" style="color:var(--blue)">Competitor profile</div><h1 class="page-title">${escapeHtml(competitorId || 'ID not assigned')}</h1><p class="profile-identity-name">${escapeHtml(data.name)}${delegateBadge(data.status)}</p><p class="page-subtitle">Personal records and participation history</p></div><button class="text-btn" onclick="showCompetitorsPage()">← All competitors</button></div>
+        <section class="profile-head"><div class="profile-overview"><div class="profile-stats"><div class="profile-stat"><strong>${formatCount(data.stats.events)}</strong><span>Events</span></div><div class="profile-stat"><strong>${formatCount(data.stats.cubingSessions)}</strong><span>Cubing sessions</span></div><div class="profile-stat"><strong>${formatCount(data.stats.competitions)}</strong><span>Mini competitions</span></div></div>${String(data.status || '').toLowerCase() === 'delegate' ? delegateBadge(data.status) : '<span class="pill">Competitor</span>'}</div></section>
         <div class="section-head"><div><h2>Personal records</h2><p>Best single and average by event</p></div></div>
         ${prRows ? `<div class="table-wrap"><table><thead><tr><th>Event</th><th>Single</th><th>Single date</th><th>Average</th><th>Average date</th></tr></thead><tbody>${prRows}</tbody></table></div>` : '<div class="empty">No personal records yet.</div>'}
         <div class="section-head"><div><h2>Competition & session history</h2><p>All recorded event entries, including entries without results</p></div></div>
@@ -458,8 +559,6 @@
       target.innerHTML = '<div class="loading">Loading rankings...</div>';
       callServer('getWebsiteRankings', [event, type], items => {
         target.innerHTML = renderRankingRows(items, type);
-      }, error => {
-        target.innerHTML = `<div class="error">${escapeHtml(error.message || error)}</div>`;
       });
     }
 
@@ -475,7 +574,7 @@
     function openCompetition(label) {
       showLoading('Loading session results...');
       callServer('getWebsiteCompetitionDetails', [label], data => {
-        const rows = data.participants.map(item => `<tr><td><button class="person-link" data-profile="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button>${item.competitorId ? `<small class="competitor-id">${escapeHtml(item.competitorId)}</small>` : ''}</td><td>${escapeHtml(item.event)}</td><td>${recordBadge(item.bestRecordLabel)}${escapeHtml(item.best || '—')}</td><td>${recordBadge(item.averageRecordLabel)}${escapeHtml(item.average || '—')}</td><td>${escapeHtml(item.worst || '—')}</td></tr>`).join('');
+        const rows = data.participants.map(item => `<tr><td><button class="person-link" data-profile="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button>${delegateBadge(item.status)}${item.competitorId ? `<small class="competitor-id">${escapeHtml(item.competitorId)}</small>` : ''}</td><td>${escapeHtml(item.event)}</td><td>${recordBadge(item.bestRecordLabel)}${escapeHtml(item.best || '—')}</td><td>${recordBadge(item.averageRecordLabel)}${escapeHtml(item.average || '—')}</td><td>${escapeHtml(item.worst || '—')}</td></tr>`).join('');
         app.innerHTML = `<div class="section-head"><div><span class="pill">${escapeHtml(data.type)}</span><h1 class="page-title" style="margin-top:10px">${escapeHtml(data.label)}</h1><p class="page-subtitle">${escapeHtml(data.date)} · Results sorted by average (best first) within each event.</p></div><button class="text-btn" onclick="showCompetitionsPage()">← Back</button></div>
           ${rows ? `<div class="table-wrap"><table><thead><tr><th>Competitor</th><th>Event</th><th>Best</th><th>Average</th><th>Worst</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty">No event results found for this session.</div>'}`;
       });
@@ -549,7 +648,7 @@
         callServer(method, [competitionName, selectedMiniEvent], items => {
           if (!target.isConnected || requestId !== miniEventLoadRequest) return;
           if (tab === 'results') {
-            const rows = (items || []).map(item => `<tr><td><button class="person-link" data-profile="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button>${item.competitorId ? `<small class="competitor-id">${escapeHtml(item.competitorId)}</small>` : ''}</td><td>${recordBadge(item.bestRecordLabel)}${escapeHtml(item.best)}</td><td>${recordBadge(item.averageRecordLabel)}${escapeHtml(item.average)}</td><td>${escapeHtml(item.worst)}</td></tr>`).join('');
+            const rows = (items || []).map(item => `<tr><td><button class="person-link" data-profile="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button>${delegateBadge(item.status)}${item.competitorId ? `<small class="competitor-id">${escapeHtml(item.competitorId)}</small>` : ''}</td><td>${recordBadge(item.bestRecordLabel)}${escapeHtml(item.best)}</td><td>${recordBadge(item.averageRecordLabel)}${escapeHtml(item.average)}</td><td>${escapeHtml(item.worst)}</td></tr>`).join('');
             target.innerHTML = `${miniEventPicker(events)}<p class="page-subtitle">Results sorted by average (best first).</p>${rows ? `<div class="table-wrap"><table><thead><tr><th>Competitor</th><th>Best</th><th>Average</th><th>Worst</th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="empty">No results for this event yet.</div>'}`;
           } else if (tab === 'scrambles') {
             const grouped = {};
@@ -559,14 +658,10 @@
           } else {
             const grouped = {};
             (items || []).forEach(item => (grouped[item.group] ||= []).push(item));
-            const html = Object.keys(grouped).map(group => `<section class="panel" style="margin-bottom:12px"><h3>${escapeHtml(group)}</h3><div class="table-wrap"><table><thead><tr><th>Position</th><th>Competitor</th><th>Competitor ID</th></tr></thead><tbody>${grouped[group].map(item => `<tr><td>${escapeHtml(item.position || '—')}</td><td><button class="person-link" data-profile="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button></td><td>${escapeHtml(item.competitorId || '—')}</td></tr>`).join('')}</tbody></table></div></section>`).join('');
+            const html = Object.keys(grouped).map(group => `<section class="panel" style="margin-bottom:12px"><h3>${escapeHtml(group)}</h3><div class="table-wrap"><table><thead><tr><th>Position</th><th>Competitor</th><th>Competitor ID</th></tr></thead><tbody>${grouped[group].map(item => `<tr><td>${escapeHtml(item.position || '—')}</td><td><button class="person-link" data-profile="${escapeHtml(item.name)}">${escapeHtml(item.name)}</button>${delegateBadge(item.status)}</td><td>${escapeHtml(item.competitorId || '—')}</td></tr>`).join('')}</tbody></table></div></section>`).join('');
             target.innerHTML = `${miniEventPicker(events)}${html || '<div class="empty">No groups configured for this event.</div>'}`;
           }
-        }, error => {
-          if (requestId === miniEventLoadRequest) target.innerHTML = `<div class="error">${escapeHtml(error.message || error)}</div>`;
         });
-      }, error => {
-        if (requestId === miniEventLoadRequest) target.innerHTML = `<div class="error">${escapeHtml(error.message || error)}</div>`;
       });
     }
 
@@ -587,7 +682,7 @@
 
     function renderCompetitorCards(competitors) {
       if (!competitors.length) return '<div class="empty">No competitors found.</div>';
-      return competitors.map(person => `<button class="card card-button" data-profile="${escapeHtml(person.name)}"><div class="card-title">${escapeHtml(person.name)}</div>${person.competitorId ? `<div class="competitor-id">${escapeHtml(person.competitorId)}</div>` : ''}<div class="card-meta">View participant profile →</div></button>`).join('');
+      return competitors.map(person => `<button class="card card-button" data-profile="${escapeHtml(person.name)}"><div class="card-title">${escapeHtml(person.name)}${delegateBadge(person.status)}</div>${person.competitorId ? `<div class="competitor-id">${escapeHtml(person.competitorId)}</div>` : ''}<div class="card-meta">View participant profile →</div></button>`).join('');
     }
 
     function renderSuggestions(people, requestId) {
@@ -595,7 +690,7 @@
       if (!people || !people.length) {
         suggestions.innerHTML = '<div class="suggestion">No matching competitors</div>';
       } else {
-        suggestions.innerHTML = people.map(person => `<button class="suggestion" role="option" data-profile="${escapeHtml(person.name)}">${escapeHtml(person.name)}<small>${person.competitorId ? `Competitor ID: ${escapeHtml(person.competitorId)} · ` : ''}Open competitor profile</small></button>`).join('');
+        suggestions.innerHTML = people.map(person => `<button class="suggestion" role="option" data-profile="${escapeHtml(person.name)}">${escapeHtml(person.name)}${delegateBadge(person.status)}<small>${person.competitorId ? `Competitor ID: ${escapeHtml(person.competitorId)} · ` : ''}Open competitor profile</small></button>`).join('');
       }
       suggestions.classList.add('show');
     }
@@ -606,9 +701,7 @@
       if (!query) { suggestions.classList.remove('show'); return; }
       const requestId = ++searchRequest;
       searchTimer = setTimeout(() => {
-        callServer('searchWebsiteCompetitorSuggestions', [query],
-          people => renderSuggestions(people, requestId),
-          () => renderSuggestions([], requestId));
+        callServer('searchWebsiteCompetitorSuggestions', [query], people => renderSuggestions(people, requestId));
       }, 220);
     });
 
@@ -646,6 +739,234 @@
       applyTheme(next);
     });
     applyTheme(localStorage.getItem('cubing-theme') || 'light');
+
+
+    // =========================================================
+    // REGISTRATION
+    // =========================================================
+
+    function renderEventCheckboxes(events, prefix) {
+      return `<div class="event-checks">${(events || []).map((event, index) => {
+        const id = `${prefix}_${index}`;
+        return `<label class="event-check" for="${id}"><input id="${id}" type="checkbox" value="${escapeHtml(event)}" data-event-check> ${eventIcon(event)} ${escapeHtml(event)}</label>`;
+      }).join('')}</div>`;
+    }
+
+    function selectedEvents(container) {
+      return Array.from(container.querySelectorAll('[data-event-check]:checked'))
+        .map(input => input.value);
+    }
+
+    function showRegistrationPage() {
+      setActiveNav('registration');
+      showLoading('Loading open registrations...');
+      callServer('getRegistrationCompetitions', [], competitions => {
+        if (!competitions || !competitions.length) {
+          app.innerHTML = `<h1 class="page-title">Mini Competition Registration</h1>
+            <p class="page-subtitle">Register for an upcoming community Mini Competition.</p>
+            <div class="empty">There are currently no open registrations.</div>`;
+          return;
+        }
+
+        app.innerHTML = `<h1 class="page-title">Mini Competition Registration</h1>
+          <p class="page-subtitle">Submit your registration. It will remain Pending until a Delegate reviews it.</p>
+          <form id="registrationForm" class="form-panel">
+            <div class="form-grid">
+              <div class="form-field"><label for="regFullName">Full name</label><input id="regFullName" name="fullName" required minlength="2" autocomplete="name" placeholder="Enter your full name"></div>
+              <div class="form-field"><label for="regCompetition">Mini Competition</label><select id="regCompetition" name="competitionId" required>${competitions.map(item => `<option value="${escapeHtml(item.competitionId)}">${escapeHtml(item.name)} · ${escapeHtml(item.dateLabel)}</option>`).join('')}</select></div>
+            </div>
+            <div class="form-field"><label for="regExisting">Have you competed in this Cubing Database before?</label>
+              <select id="regExisting" name="existingCompetitor"><option value="no">No, this is my first time</option><option value="yes">Yes, I already have an Internal Competitor ID</option></select>
+            </div>
+            <div class="form-field" id="regIdField" style="display:none"><label for="regCompetitorId">Internal Competitor ID</label><input id="regCompetitorId" name="competitorId" placeholder="e.g. 2026JADO01"></div>
+            <div class="form-field"><label>Available events</label><div id="registrationEvents"></div></div>
+            <p class="hint" id="registrationDeadline"></p>
+            <button class="primary-btn" type="submit">Submit registration</button>
+            <div id="registrationMessage" class="hint" style="margin-top:12px"></div>
+          </form>`;
+
+        const compSelect = document.getElementById('regCompetition');
+        const existingSelect = document.getElementById('regExisting');
+        const idField = document.getElementById('regIdField');
+        const idInput = document.getElementById('regCompetitorId');
+
+        function updateCompetitionOptions() {
+          const selected = competitions.find(item => item.competitionId === compSelect.value);
+          const eventBox = document.getElementById('registrationEvents');
+          eventBox.innerHTML = selected ? renderEventCheckboxes(selected.events, 'regEvent') : '';
+          document.getElementById('registrationDeadline').textContent =
+            selected ? `Registration deadline: ${selected.deadlineLabel}` : '';
+        }
+        function updateExistingField() {
+          const yes = existingSelect.value === 'yes';
+          idField.style.display = yes ? '' : 'none';
+          idInput.required = yes;
+          if (!yes) idInput.value = '';
+        }
+        compSelect.addEventListener('change', updateCompetitionOptions);
+        existingSelect.addEventListener('change', updateExistingField);
+        updateCompetitionOptions();
+        updateExistingField();
+
+        document.getElementById('registrationForm').addEventListener('submit', event => {
+          event.preventDefault();
+          const message = document.getElementById('registrationMessage');
+          const submit = event.target.querySelector('button[type="submit"]');
+          const payload = {
+            fullName: document.getElementById('regFullName').value.trim(),
+            competitionId: compSelect.value,
+            existingCompetitor: existingSelect.value,
+            competitorId: idInput.value.trim(),
+            events: selectedEvents(document.getElementById('registrationEvents'))
+          };
+          if (!payload.events.length) {
+            message.textContent = 'Choose at least one event.';
+            return;
+          }
+          submit.disabled = true;
+          message.textContent = 'Submitting registration...';
+          securePost('submitCompetitionRegistration', payload, result => {
+            submit.disabled = false;
+            message.textContent = `Registration submitted. Your registration ID is ${result.registrationId}. Status: Pending.`;
+            event.target.reset();
+            updateCompetitionOptions();
+            updateExistingField();
+          });
+        });
+      });
+    }
+
+    // =========================================================
+    // DELEGATE ADMIN DASHBOARD
+    // =========================================================
+
+    function showAdminPage() {
+      setActiveNav('admin');
+      if (!delegateSessionToken) {
+        renderAdminLogin();
+        return;
+      }
+      showLoading('Verifying Delegate access...');
+      securePost('getAdminDashboard', { sessionToken: delegateSessionToken }, data => {
+        renderAdminDashboard(data);
+      });
+    }
+
+    function renderAdminLogin() {
+      app.innerHTML = `<h1 class="page-title">Delegate Dashboard</h1>
+        <p class="page-subtitle">Login menggunakan akun admin Delegate.</p>
+        <section class="form-panel">
+          <h3>Delegate authentication</h3>
+          <p class="hint">Hanya akun yang terdaftar di Admin Accounts dan masih memiliki Status = Delegate di Competitors yang dapat mengakses dashboard.</p>
+          <form id="delegateLoginForm">
+            <div class="form-field"><label for="adminUsername">Username</label><input id="adminUsername" name="username" autocomplete="username" required minlength="3"></div>
+            <div class="form-field"><label for="adminPassword">Password</label><input id="adminPassword" name="password" type="password" autocomplete="current-password" required></div>
+            <button class="primary-btn" id="adminLoginButton" type="submit">Login</button>
+            <p class="hint" id="adminLoginMessage"></p>
+          </form>
+        </section>`;
+
+      document.getElementById('delegateLoginForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const button = document.getElementById('adminLoginButton');
+        const message = document.getElementById('adminLoginMessage');
+        const username = document.getElementById('adminUsername').value.trim();
+        const password = document.getElementById('adminPassword').value;
+        button.disabled = true;
+        message.textContent = 'Signing in...';
+        securePost('loginDelegate', { username: username, password: password }, result => {
+          button.disabled = false;
+          delegateSessionToken = result.sessionToken;
+          document.getElementById('adminPassword').value = '';
+          showAdminPage();
+        });
+      });
+    }
+
+    function renderAdminDashboard(data) {
+      const registrations = data.registrations || [];
+      const competitions = data.competitions || [];
+      const pending = registrations.filter(item => String(item.status).toLowerCase() === 'pending');
+
+      app.innerHTML = `<div class="section-head"><div><h1 class="page-title">Delegate Dashboard</h1>
+        <p class="page-subtitle">Signed in as ${escapeHtml(data.delegate.name)}${delegateBadge('Delegate')} · ${escapeHtml(data.delegate.username)}</p></div>
+        <button class="text-btn" onclick="delegateSessionToken='';showAdminPage()">Sign out</button></div>
+
+        <section class="form-panel">
+          <h2>Create Mini Competition</h2>
+          <p class="hint">Create the competition and define its registration deadline and available events. The result sheet will be created automatically.</p>
+          <form id="createCompetitionForm">
+            <div class="form-grid">
+              <div class="form-field"><label for="adminCompName">Competition name</label><input id="adminCompName" required placeholder="e.g. January Mini Competition"></div>
+              <div class="form-field"><label for="adminCompDate">Competition date</label><input id="adminCompDate" type="date" required></div>
+              <div class="form-field"><label for="adminCompDeadline">Registration deadline</label><input id="adminCompDeadline" type="date" required></div>
+            </div>
+            <div class="form-field"><label>Available events</label>${renderEventCheckboxes(['3x3x3','2x2x2','4x4x4','5x5x5','6x6x6','7x7x7','3x3x3 FMC','3x3x3 One-Handed','3x3x3 Blindfolded','Skewb','Pyraminx','Square-1','Clock','2x2x2 Blindfolded','2x2x2 Multi-Blind'], 'adminEvent')}</div>
+            <button class="primary-btn" type="submit">Create Mini Competition</button>
+            <span id="adminCompetitionMessage" class="hint"></span>
+          </form>
+        </section>
+
+        <div class="section-head"><div><h2>Mini Competitions</h2><p>Manage registration availability.</p></div></div>
+        ${competitions.length ? competitions.map(comp => `<div class="registration-card">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div><h3>${escapeHtml(comp.name)}</h3><div class="hint">${escapeHtml(comp.dateLabel)} · Deadline: ${escapeHtml(comp.deadlineLabel)} · ${escapeHtml(comp.events.join(', '))}</div></div>
+            <span class="status-pill ${comp.status.toLowerCase() === 'open' ? 'accepted' : 'rejected'}">${escapeHtml(comp.status)}</span>
+          </div>
+          <div class="admin-actions"><button class="secondary-btn" onclick="changeCompetitionStatus('${escapeHtml(comp.competitionId)}','${comp.status.toLowerCase() === 'open' ? 'Closed' : 'Open'}')">${comp.status.toLowerCase() === 'open' ? 'Close registration' : 'Open registration'}</button></div>
+        </div>`).join('') : '<div class="empty">No Mini Competition has been created.</div>'}
+
+        <div class="section-head"><div><h2>Registrations</h2><p>${pending.length} pending · ${registrations.length} total</p></div></div>
+        ${registrations.length ? registrations.map(item => `<div class="registration-card">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <div><h3>${escapeHtml(item.fullName)}${delegateBadge(item.participantStatus)}</h3><div class="hint">${escapeHtml(item.competitionName)} · ${escapeHtml(item.submittedAt)}</div></div>
+            <span class="status-pill ${String(item.status).toLowerCase()}">${escapeHtml(item.status)}</span>
+          </div>
+          <p class="hint">${escapeHtml(item.events.join(', '))} · ${item.existingCompetitor === 'Yes' ? 'Existing competitor · ' + escapeHtml(item.competitorId) : 'New competitor'}</p>
+          ${item.status.toLowerCase() === 'pending' ? `<div class="admin-actions"><button class="primary-btn" onclick="reviewRegistration('${escapeHtml(item.registrationId)}','accepted')">Approve</button><button class="danger-btn" onclick="reviewRegistration('${escapeHtml(item.registrationId)}','rejected')">Reject</button></div>` : `<p class="hint">Reviewed by ${escapeHtml(item.reviewedBy || '—')}</p>`}
+        </div>`).join('') : '<div class="empty">No registrations submitted yet.</div>'}`;
+
+      document.getElementById('createCompetitionForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const form = event.target;
+        const message = document.getElementById('adminCompetitionMessage');
+        const events = selectedEvents(form);
+        if (!events.length) {
+          message.textContent = 'Choose at least one event.';
+          return;
+        }
+        const competition = {
+          name: document.getElementById('adminCompName').value.trim(),
+          date: document.getElementById('adminCompDate').value,
+          deadline: document.getElementById('adminCompDeadline').value,
+          events: events,
+          status: 'Open'
+        };
+        message.textContent = 'Creating Mini Competition...';
+        securePost('saveMiniCompetition', { sessionToken: delegateSessionToken, competition: competition }, result => {
+          message.textContent = 'Mini Competition created successfully.';
+          showAdminPage();
+        });
+      });
+    }
+
+    function reviewRegistration(registrationId, decision) {
+      const note = decision === 'rejected' ? (prompt('Optional rejection note:') || '') : '';
+      securePost('reviewCompetitionRegistration', {
+        sessionToken: delegateSessionToken,
+        registrationId: registrationId,
+        decision: decision,
+        adminNote: note
+      }, () => showAdminPage());
+    }
+
+    function changeCompetitionStatus(competitionId, status) {
+      securePost('setMiniCompetitionRegistrationStatus', {
+        sessionToken: delegateSessionToken,
+        competitionId: competitionId,
+        status: status
+      }, () => showAdminPage());
+    }
 
     // Open a profile directly when the URL contains ?profile=Name.
     const initialProfile = new URLSearchParams(window.location.search).get('profile');
