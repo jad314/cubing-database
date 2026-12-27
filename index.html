@@ -405,16 +405,24 @@
       }
 
       function onMessage(event) {
-        if (event.source !== iframe.contentWindow) return;
-        const message = event.data;
-        if (!message || message.requestId !== requestId) return;
-        cleanup();
-        if (!message.result || !message.result.ok) {
-          showError(message.result && message.result.error ? message.result.error : 'Permintaan gagal.');
-          return;
-        }
-        success(message.result.data);
-      }
+  const message = event.data;
+
+  // Pastikan respons memang untuk request yang sedang berjalan.
+  if (!message || message.requestId !== requestId) return;
+
+  cleanup();
+
+  if (!message.result || !message.result.ok) {
+    showError(
+      message.result && message.result.error
+        ? message.result.error
+        : 'Permintaan gagal.'
+    );
+    return;
+  }
+
+  success(message.result.data);
+}
 
       window.addEventListener('message', onMessage);
       form.submit();
