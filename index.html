@@ -1,4 +1,4 @@
-<!DOCTYPE html> //y
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <base target="_top">
@@ -2337,7 +2337,7 @@
 
       if (!query) {
         suggestions.innerHTML = '';
-        suggestions.classList.remove('visible');
+        suggestions.classList.remove('show');
         return;
       }
 
@@ -2358,7 +2358,7 @@
             `).join('');
           }
 
-          suggestions.classList.add('visible');
+          suggestions.classList.add('show');
         });
       }, 250);
     }
@@ -2381,7 +2381,7 @@
           !suggestions.contains(event.target) &&
           event.target !== globalSearch
         ) {
-          suggestions.classList.remove('visible');
+          suggestions.classList.remove('show');
         }
       });
 
